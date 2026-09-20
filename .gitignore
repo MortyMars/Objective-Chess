@@ -3,15 +3,18 @@
 
 # macOS
 .DS_Store
-**/.DS_Store
 Thumbs.db
 
 # Xcode - fichiers personnels uniquement
-xcuserdata/
+*.xcuserdatad/
 *.xcuserstate
 DerivedData/
-*.xcworkspace/xcuserdata/
 **/*.xcbkptlist
+
+# Mais s'assurer que la structure du projet ne soit JAMAIS ignorée
+# d'où le !
+!*.xcodeproj/project.pbxproj
+
 
 # Build (au cas où...)
 build/
@@ -23,7 +26,7 @@ Doxyfile*
 html/
 latex/
 
-# Dossiers fichiers persos
+# Dossiers de fichiers persos
 Chess/*histo*.*
 _doc_annexe/
 _historique/
