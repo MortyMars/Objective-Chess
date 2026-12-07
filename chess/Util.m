@@ -33,7 +33,7 @@ BOOL partieLancee = NO;
 int checkCount = 0;
 int evalWhitePOV = 0;
 
-int   numCoup = 2; // Numéro du coup pour la liste des coups joués
+int   numCoup = 1; // Numéro du prochain coup Blancs dans la liste des coups joués
 long  numDebugLine = 1;
 
 int NUMBER_MOVES_AHEAD = 4; /* Valeur arbitraire cohérente avec l'activation par défaut -tout aussi

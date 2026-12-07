@@ -106,7 +106,7 @@ extern int checkCount;     /* Nbre de mises en échec simultanées subies par un
 
 extern int evalWhitePOV;   /* Valeur d'évaluation d'un Board, signée conformément à la convention */
 
-extern int  numCoup;       // Num apparaissant dans la liste des coups joués
+extern int  numCoup;       // N° du prochain coup Blancs dans la liste des coups joués
 extern long numDebugLine;  // Num de ligne du fichier de débogage (implémentation supprimée du code)
 
 extern int NUMBER_MOVES_AHEAD;

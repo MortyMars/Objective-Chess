@@ -75,27 +75,21 @@
          
          // ✨ Vérifier si c'est une promotion
          if (ny == promRank) {
-            // ASYMÉTRIE : Joueur = 1 coup, IA = 4 coups
-            if (p.side == sideJoueur) {
+            /* CORRECTION : génération strictement symétrique.
+            Avant, le camp du joueur ne recevait qu'une promotion (Dame) alors que
+            l'IA en recevait quatre. Or le moteur ne doit dépendre que de la position,
+            jamais de la variable d'interface 'sideJoueur'. On génère donc les quatre
+            promotions pour les deux camps. L'interface choisira pour le joueur, la
+            recherche choisira pour l'IA. */
+            PieceType promotions[] = {Dame, Tour, Fou, Cava};
+            for (int i = 0; i < 4; i++) {
                Move *m = [Move newMoveFromX:x Y:y ToNx:x Ny:ny];
                m.movingPiece   = p;
                m.isPromotion   = YES;
-               m.promotionType = Dame;
+               m.promotionType = promotions[i];
                m.fromSquare    = SQ(x,y);
                m.toSquare      = SQ(x,ny);
                [moves addObject:m];
-            }
-            else {
-               PieceType promotions[] = {Dame, Tour, Fou, Cava};
-               for (int i = 0; i < 4; i++) {
-                  Move *m = [Move newMoveFromX:x Y:y ToNx:x Ny:ny];
-                  m.movingPiece   = p;
-                  m.isPromotion   = YES;
-                  m.promotionType = promotions[i];
-                  m.fromSquare    = SQ(x,y);
-                  m.toSquare      = SQ(x,ny);
-                  [moves addObject:m];
-               }
             }
          }
          else {
@@ -130,31 +124,21 @@
             
             // ✨ Vérifier si c'est une promotion-capture
             if (ny == promRank) {
-               // ASYMÉTRIE : Joueur = 1 coup, IA = 4 coups
-               if (p.side == sideJoueur) {
+               /* Même correction que pour les promotions calmes : quatre choix
+               pour les deux camps. Cela évite que la quiescence ignore une
+               sous-promotion tactique (par exemple une promotion en Cavalier
+               qui donne échec et gagne une pièce). */
+               PieceType promotions[] = {Dame, Tour, Fou, Cava};
+               for (int i = 0; i < 4; i++) {
                   Move *m = [Move newMoveFromX:x Y:y ToNx:nx Ny:ny];
                   m.movingPiece   = p;
                   m.isCapture     = YES;
                   m.isPromotion   = YES;
-                  m.promotionType = Dame;
+                  m.promotionType = promotions[i];
                   m.capturedPiece = target;
                   m.fromSquare    = SQ(x,y);
                   m.toSquare      = SQ(nx,ny);
                   [moves addObject:m];
-               }
-               else {
-                  PieceType promotions[] = {Dame, Tour, Fou, Cava};
-                  for (int i = 0; i < 4; i++) {
-                     Move *m = [Move newMoveFromX:x Y:y ToNx:nx Ny:ny];
-                     m.movingPiece   = p;
-                     m.isCapture     = YES;
-                     m.isPromotion   = YES;
-                     m.promotionType = promotions[i];
-                     m.capturedPiece = target;
-                     m.fromSquare    = SQ(x,y);
-                     m.toSquare      = SQ(nx,ny);
-                     [moves addObject:m];
-                  }
                }
             }
             else {
@@ -232,9 +216,7 @@
          Piece *target = board->pieceCase[nx][ny];
          
          if (!target || (target.side != p.side && target.type != Roi)) {
-            Pos *start = [Pos posWithX:x y:y];
-            Pos *dest  = [Pos posWithX:nx y:ny];
-            Move *m = [[Move alloc] initWithStart:start Dest:dest];
+            Move *m = [Move newMoveFromSquare:SQ(x, y) toSquare:SQ(nx, ny)];
             
             m.movingPiece = p;
             m.fromSquare  = SQ(x, y);
@@ -270,11 +252,9 @@
          while (nx >= 0 && nx < 8 && ny >= 0 && ny < 8) {
             
             Piece *target = board->pieceCase[nx][ny];
-            Pos *start = [Pos posWithX:x y:y];
-            Pos *dest  = [Pos posWithX:nx y:ny];
             
             if (!target) {
-               Move *m = [[Move alloc] initWithStart:start Dest:dest];
+               Move *m = [Move newMoveFromSquare:SQ(x, y) toSquare:SQ(nx, ny)];
                
                m.movingPiece = p;
                m.fromSquare  = SQ(x, y);
@@ -290,7 +270,7 @@
             }
             else {
                if (target.side != p.side && target.type != Roi) {
-                  Move *m = [[Move alloc] initWithStart:start Dest:dest];
+                  Move *m = [Move newMoveFromSquare:SQ(x, y) toSquare:SQ(nx, ny)];
                   
                   m.movingPiece = p;
                   m.fromSquare  = SQ(x, y);
@@ -371,10 +351,22 @@
       if (x != xRoi || y != yRoi) return;
       
       Side sideEnemy = (p.side == sideWhite)? sideBlack:sideWhite;
+
+      /* Les droits de roque du plateau sont la source de vérité.
+      Les tests sur 'numMoves' restent utiles, mais ils ne suffisent pas :
+      après un chargement de FEN, un roi et une tour peuvent être sur leur
+      case d'origine sans que le roque soit autorisé. */
+      BOOL canCastleKingSide  = (p.side == sideWhite)
+                                 ? ((board->castlingRights & 0b0001) != 0)
+                                 : ((board->castlingRights & 0b0100) != 0);
+      BOOL canCastleQueenSide = (p.side == sideWhite)
+                                 ? ((board->castlingRights & 0b0010) != 0)
+                                 : ((board->castlingRights & 0b1000) != 0);
       
       // Petit roque (côté Roi) -------------------------------------------------------------------
       Piece *rookH = board->pieceCase[7][yRoi];
-      if (rookH &&
+      if (canCastleKingSide &&
+          rookH &&
           rookH.type == Tour &&
           rookH.side == p.side &&
           rookH.numMoves == 0) {
@@ -398,7 +390,8 @@
       
       // Grand roque (côté Dame) ------------------------------------------------------------------
       Piece *rookA = board->pieceCase[0][yRoi];
-      if (rookA &&
+      if (canCastleQueenSide &&
+          rookA &&
           rookA.type == Tour &&
           rookA.side == p.side &&
           rookA.numMoves == 0) {
@@ -487,50 +480,63 @@
          
          Piece *target = board->pieceCase[nx][ny];
          if (target && target.side != p.side && target.type != Roi) {
-            Pos *start = [Pos posWithX:x y:y];
-            Pos *dest  = [Pos posWithX:nx y:ny];
-            Move *m = [[Move alloc] initWithStart:start Dest:dest];
-            
-            m.movingPiece = p;
-            m.fromSquare  = SQ(x, y);        // ou équivalent chez toi
-            m.toSquare    = SQ(nx, ny);
-            
-            if (target) {
-               m.isCapture = YES;
+            BOOL isPromotionCapture = (ny == 7 || ny == 0);
+
+            if (isPromotionCapture) {
+               /* Une capture-promotion doit proposer les quatre pièces,
+               exactement comme une promotion calme. Sinon la quiescence
+               passerait à côté d'une sous-promotion tactique. */
+               PieceType promotions[] = {Dame, Tour, Fou, Cava};
+               for (int i = 0; i < 4; i++) {
+                  Move *m = [Move newMoveFromX:x Y:y ToNx:nx Ny:ny];
+                  m.movingPiece   = p;
+                  m.fromSquare    = SQ(x, y);
+                  m.toSquare      = SQ(nx, ny);
+                  m.isCapture     = YES;
+                  m.capturedPiece = target;
+                  m.isPromotion   = YES;
+                  m.promotionType = promotions[i];
+                  [moves addObject:m];
+               }
+            } else {
+               Move *m = [Move newMoveFromX:x Y:y ToNx:nx Ny:ny];
+               m.movingPiece   = p;
+               m.fromSquare    = SQ(x, y);
+               m.toSquare      = SQ(nx, ny);
+               m.isCapture     = YES;
                m.capturedPiece = target;
+               [moves addObject:m];
             }
-            
-            if ((p.side == sideWhite && ny == 7) ||
-                (p.side == sideBlack && ny == 0)) {
-               m.isPromotion = YES;
-            }
-            [moves addObject:m];
          }
       }
       
       // 3️⃣ PRISE EN PASSANT
-      Move *lm = board.lastMove;
-      if (lm &&
-          lm.movingPiece.type == Pion &&
-          lm.movingPiece.side != p.side &&
-          abs(lm.start.y - lm.dest.y) == 2 &&
-          lm.dest.y == y &&
-          abs(lm.dest.x - x) == 1)
-      {
-         
-         int epX = lm.dest.x;
-         int epY = y + dir;
-         
-         Move *ep = [Move newMoveFromX:x Y:y ToNx:epX Ny:epY];
-         ep.movingPiece   = p;
-         ep.isCapture     = YES;
-         ep.isEnPassant   = YES;
-         ep.capturedPiece = board->pieceCase[epX][y]; // pion pris
-         ep.fromSquare    = SQ(x,y);
-         ep.toSquare      = SQ(epX,epY);
-         [moves addObject:ep];
-      }
-      
+      /* On utilise l'indicateur officiel 'enPassantFile' du plateau, et non
+      'lastMove'. En effet, pendant la recherche, makeMove ne met pas à jour
+      'lastMove' : s'appuyer dessus produisait des prises e.p. fantômes ou
+      manquantes. La vérification ci-dessous reprend exactement les règles
+      utilisées par le générateur de coups complets. */
+      if (board->enPassantFile == -1) return;
+
+      int epRank = (p.side == sideWhite) ? 4 : 3;
+      if (y != epRank) return;
+
+      int epFile = board->enPassantFile;
+      if (abs(x - epFile) != 1) return;
+
+      int epX = epFile;
+      int epY = y + dir;
+      Piece *capturedPawn = board->pieceCase[epX][y];
+      if (!capturedPawn || capturedPawn.type != Pion || capturedPawn.side == p.side) return;
+
+      Move *ep = [Move newMoveFromX:x Y:y ToNx:epX Ny:epY];
+      ep.movingPiece   = p;
+      ep.isCapture     = YES;
+      ep.isEnPassant   = YES;
+      ep.capturedPiece = capturedPawn;
+      ep.fromSquare    = SQ(x,y);
+      ep.toSquare      = SQ(epX,epY);
+      [moves addObject:ep];
    }
 
 
@@ -555,9 +561,7 @@
          Piece *target = board->pieceCase[nx][ny];
          
          if (target && target.side != p.side && target.type != Roi) {
-            Pos *start = [Pos posWithX:x y:y];
-            Pos *dest  = [Pos posWithX:nx y:ny];
-            Move *m = [[Move alloc] initWithStart:start Dest:dest];
+            Move *m = [Move newMoveFromSquare:SQ(x, y) toSquare:SQ(nx, ny)];
             
             m.movingPiece = p;
             m.fromSquare  = SQ(x, y);        // ou équivalent chez toi
@@ -603,9 +607,7 @@
                
                if (target.side != p.side && target.type != Roi) {
                   // Capture légale
-                  Pos *start = [Pos posWithX:x y:y];
-                  Pos *dest  = [Pos posWithX:nx y:ny];
-                  Move *m = [[Move alloc] initWithStart:start Dest:dest];
+                  Move *m = [Move newMoveFromSquare:SQ(x, y) toSquare:SQ(nx, ny)];
                   
                   m.movingPiece = p;
                   m.fromSquare  = SQ(x, y);        // ou équivalent chez toi
@@ -650,9 +652,7 @@
             Piece *target = board->pieceCase[nx][ny];
             
             if (target && target.side != p.side && target.type != Roi) {
-               Pos *start = [Pos posWithX:x y:y];
-               Pos *dest  = [Pos posWithX:nx y:ny];
-               Move *m = [[Move alloc] initWithStart:start Dest:dest];
+               Move *m = [Move newMoveFromSquare:SQ(x, y) toSquare:SQ(nx, ny)];
                
                m.movingPiece = p;
                m.fromSquare  = SQ(x, y);        // ou équivalent chez toi
@@ -713,8 +713,13 @@
       /* La direction d'attaque du pion dans le repère canonique est constante :
       Les Blancs avancent toujours vers y croissant
       Un pion Blanc en case (px, py) attaque la case (px±1, py+1)
-      Donc une case (x,y) est attaquée par un pion Blanc venant de (x±1, y-1) */
-      int pawnDir = (attackingSide == sideWhite) ? -1 : 1;
+      Donc une case (x,y) est attaquée par un pion Blanc venant de (x±1, y-1)
+      et par un pion Noir venant de (x±1, y+1).
+
+      CORRECTION : la direction était inversée. Cela faisait notamment croire
+      que certaines cases de roque n'étaient pas attaquées, autorisant des
+      roques illégaux à travers un échec de pion. */
+      int pawnDir = (attackingSide == sideWhite) ? 1 : -1;
       
       for (int dx = -1; dx <= 1; dx += 2) {
          int px = x + dx;

@@ -27,33 +27,33 @@ NSString *strPieces;
    // ==================================================================================================
    // Implémentation du lien entre menu 'Diagramme' et code
    - (IBAction)SaisieCodeFEN:(id)sender {
-      
+
       /*NSString *maChaineFEN;
       maChaineFEN = [self RecupCodeFEN];
-      
+
       NSLog(@"La chaine saisie est : %@", maChaineFEN);*/
-      
+
       [self TradFenEnView:[self RecupCodeFEN]];
-      
+
    } // Fin de 'SaisieCodeFen'
 
 
    // ==================================================================================================
    // Implémentation du lien entre menu 'Proposer à l'IA' et code
    - (IBAction)DiagrammeIAvsIA:(id)sender {
-      
+
       // Boite de saisie du code FEN
       [self TradFenEnView:[self RecupCodeFEN]];
-      
+
       // Si codeFenOK est false on sort (test nécessaire pour éviter un crash du jeu)
       if (codeFenOK==false) return;
-      
+
       // Initialisation des variables
       ChessView  *viewEC  = monConnecteur.maChessView;
       ChessBoard *boardEC = monConnecteur.maChessView->liveBoard;
       /* définition (et init) de compteur pour qu'il soit accessible et assignable dans un bloc */
       __block int compteur = 1;
-      
+
       // Cas du trait aux Blancs
       if ([monConnecteur.lblTrait.cell.stringValue isEqual:@"Trait : Blancs"]) {
          // Boite de dialogue, générant une interruption rendant possible l'affichage du board avant moves
@@ -66,54 +66,55 @@ NSString *strPieces;
          /* Boucle des coups successifs, limitée à 10 coups, Blancs au trait
          Tant que Blancs non Pat ou Mat ET Noirs non Pat ou Mat ET compteur inférieur à 10
          (mais dès que l'un des trois, on sort de la boucle)   */
-         
+
          // BLOC NSOPERATION
          /* Théorie à vérifier : on empile ici dans un thread dédié tous les coups blancs (et noirs) */
          [self->maFileSerie addOperationWithBlock:^{
-            
+
             /* Boucle 'limitée' à 100 coups max */
-            while (compteur < 101) {
-               
+            while (compteur < 101 && !stopMatOuPat) {
+
                sleep(1);
                //sideIA = sideWhite; sideJoueur = sideBlack; /* pour éval cohérente */
                [self SilentMakeIAMoveForSide:sideWhite Board:boardEC];
-               
+
                /* Test pour provoquer une sortie de boucle si nécessaire */
                if ([maMinimax PossibleMovesForSide:sideBlack board:boardEC].count == 0) compteur = 101;
-               
+
                /* Forcement du thread principal pour MàJ ChessView et liste coups */
                dispatch_async(dispatch_get_main_queue(), ^{
                   [viewEC setNeedsDisplay:YES];
                   [monConnecteur MaJtxtListeCoupsPartie];
                }); // Fin Dispatch
-            
+
                /* Si les Noirs ne se retrouvent pas Pat ou Mat après le coup Blancs ci-dessus... */
-               if ([maMinimax PossibleMovesForSide:sideBlack board:boardEC].count!=0) {
+               if (!stopMatOuPat &&
+                   [maMinimax PossibleMovesForSide:sideBlack board:boardEC].count!=0) {
                   sleep(1);
-                  
+
                   /* ...alors on joue un coup Noirs */
                   //sideIA = sideBlack; sideJoueur = sideWhite; /* pour éval cohérente */
                   [self SilentMakeIAMoveForSide:sideBlack Board:boardEC];
-                  
+
                   /* Test pour provoquer une sortie de boucle si nécessaire */
                   if ([maMinimax PossibleMovesForSide:sideWhite board:boardEC].count == 0) compteur = 101;
-                  
+
                   /* Forcement du thread principal pour MàJ ChessView et liste coups */
                   dispatch_async(dispatch_get_main_queue(), ^{
                      [viewEC setNeedsDisplay:YES];
                      [monConnecteur MaJtxtListeCoupsPartie];
                   }); // Fin Dispatch
                } // Fin if
-            
+
                compteur ++;
             } // Fin de while
          }]; // fin de bloc NSOperation
-         
+
       } // Fin de if Trait aux Blancs
-      
+
       // Cas du trait aux Noirs
       else if ([monConnecteur.lblTrait.cell.stringValue isEqual:@"Trait : Noirs"]) {
-         
+
           // Boite de dialogue, générant une interruption rendant possible l'affichage du board avant moves
           NSAlert *stop1 = [[NSAlert alloc] init];
           [stop1 setMessageText:    @"Résolution de Diagramme IA vs IA"];
@@ -124,77 +125,78 @@ NSString *strPieces;
           /* Boucle des coups successifs, limitée à 10 coups, Noirs au trait
           Tant que Noirs non Pat ou Mat ET Blancs non Pat ou Mat ET compteur inférieur à 10
           (mais dès que l'un des trois, on sort de la boucle)   */
-          
+
          // BLOC NSOPERATION
          /* Théorie à vérifier : on empile ici dans un thread dédié tous les coups noirs (et blancs) */
           [self->maFileSerie addOperationWithBlock:^{
-             
+
              /* Boucle 'limitée' à 100 coups max */
-             while (compteur < 101) {
-                
+             while (compteur < 101 && !stopMatOuPat) {
+
                 sleep(1);
                 //sideIA = sideWhite; sideJoueur = sideBlack; /* pour éval cohérente */
                 [self SilentMakeIAMoveForSide:sideBlack Board:boardEC];
-                
+
                 /* Test pour provoquer une sortie de boucle si nécessaire */
                 if ([maMinimax PossibleMovesForSide:sideWhite board:boardEC].count == 0) compteur = 101;
-                
+
                 /* Forcement du thread principal pour MàJ ChessView et liste coups */
                 dispatch_async(dispatch_get_main_queue(), ^{
                    [viewEC setNeedsDisplay:YES];
                    [monConnecteur MaJtxtListeCoupsPartie];
                 }); // Fin Dispatch
-             
+
                 /* Si les Blancs ne se retrouvent pas Pat ou Mat après le coup Noirs ci-dessus... */
-                if ([maMinimax PossibleMovesForSide:sideWhite board:boardEC].count!=0) {
+                if (!stopMatOuPat &&
+                    [maMinimax PossibleMovesForSide:sideWhite board:boardEC].count!=0) {
                    sleep(1);
-                   
+
                    /* ...alors on joue un coup Blancs */
                    //sideIA = sideWhite; sideJoueur = sideBlack; /* pour éval cohérente */
                    [self SilentMakeIAMoveForSide:sideWhite Board:boardEC];
-                   
+
                    /* Test pour provoquer une sortie de boucle si nécessaire */
                    if ([maMinimax PossibleMovesForSide:sideBlack board:boardEC].count == 0) compteur = 101;
-                   
+
                    /* Forcement du thread principal pour MàJ ChessView et liste coups */
                    dispatch_async(dispatch_get_main_queue(), ^{
                       [viewEC setNeedsDisplay:YES];
                       [monConnecteur MaJtxtListeCoupsPartie];
                    }); // Fin Dispatch
                 } // Fin if
-             
+
                 compteur ++;
              } // Fin de while
           }]; // fin de bloc NSOperation
-          
+
        } // Fin de if Trait aux Noirs
-      
+
    } // Fin de 'DiagrammeIAvsIA'
 
 
    // ==================================================================================================
    // Méthode de classe permettant de récupérer un code FEN valide
    -(NSString *)RecupCodeFEN {
-      
+
       // Initialisation de codeFenOK
       codeFenOK = false;
-      
+
       /* Pour rappel du format d'un code FEN valide, voici celui de la position initiale d'un échiquier :
           'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq 0 1'   (notation internationale anglaise)
       Le code est toujours vu de la position des Blancs (échiquier orienté Blancs en bas)
       La lecture se fait de G à D et de Haut en Bas, càd de la case A8 (0,7) à la case H1 (7,0)    */
       NSString *strFEN;
-      
+
       // Boite de saisie
       NSAlert *saisieFEN = [[NSAlert alloc] init];
       [saisieFEN setMessageText:    @"Code FEN"];
       [saisieFEN setInformativeText:@"Veuillez saisir ou coller un Code FEN valide"];
       [saisieFEN addButtonWithTitle:@"Ok"];
       [saisieFEN addButtonWithTitle:@"Annuler"];
-      
+
       NSTextField *input = [[NSTextField alloc] initWithFrame:NSMakeRect(0, 0, 266, 60)];
       [input setStringValue:@""];
-      
+
       [saisieFEN setAccessoryView:input];
       NSInteger button = [saisieFEN runModal];
       // Bouton 'OK' choisi
@@ -203,7 +205,7 @@ NSString *strPieces;
       }
       // Bouton 'Annuler' choisi
       else if (button == NSAlertSecondButtonReturn) return EXIT_SUCCESS;
-      
+
       /* Vérification du code FEN fourni, sachant qu'on ne contrôle ici que la partie 'Pièces' du code
        sur la base des critères suivants :
        - les lettres correspondent à des types de pièces
@@ -252,13 +254,13 @@ NSString *strPieces;
       }
       // autre cas d'invalidité de la chaine lue : il y a 8 rangée, il faut donc 7 slash
       if (nbSlash != 7) chainInvalide = YES;
-      
+
       // Commutation de la variable d'instance codeFenOK pour utilisation externe
       if ((!chainInvalide) && (nbSlash = 7) && (nbCase = 64)) codeFenOK=true;
-      
+
       // On recommence si pas OK pour les 3 critères (appel récursif conditionnel ;-)
       if ((chainInvalide) || (nbSlash != 7) || (nbCase != 64)) {
-         
+
          codeFenOK=false;
          NSAlert *pasOK = [[NSAlert alloc] init];
          [pasOK setMessageText:@"Code FEN invalide"];
@@ -266,14 +268,14 @@ NSString *strPieces;
          [pasOK addButtonWithTitle:@"OK"];
          [pasOK setAlertStyle:NSAlertStyleInformational];
          [pasOK runModal];
-         
+
          [self RecupCodeFEN];
       }
-      
+
       // Création de la sous-chaine 'strPieces' définitive en supprimant l'espace final
       strPieces = [strPiecesProv substringToIndex:[strPiecesProv length]-1];
-      
-      
+
+
       NSLog(@"\nCode FEN lu : %@",strFEN);
       monConnecteur.lblInfo.cell.stringValue = @"Info : Diagramme correctement chargé !";
       return strFEN;
@@ -285,17 +287,17 @@ NSString *strPieces;
    // Méthode d'instance traduisant une chaine FEN valide en Board et View
    // NOTER QUE COMME IL S'AGIT D'UN TRAITEMENT DE FEN, ON PLACE FORCÉMENT LES BLANCS EN BAS
    -(void)TradFenEnView:(NSString *) stringFEN {
-      
+
       if (codeFenOK==false) return;
-      
+
       // Effacement d'un éventuel précédent board déjà construit
       ChessBoard *fenBoard = monConnecteur.maChessView->liveBoard;
       [self EffaceBoardBlancsEnBas:fenBoard];
-      
+
       NSString *strTraitEtRoque;
       char caracLu;
       int i = 0;
-   
+
       /* Lecture des caractères de la chaine valide FEN
       Il est à observer que compte tenu de la construction des boucles for x et y à 8 indices chacunes,
       la lecture s'arrêtera lorsque les 64 cases de l'échiquier auront été balayées.
@@ -336,11 +338,11 @@ NSString *strPieces;
             } // sortie switch
          } // for x suivant jusqu'à 7
       } // for y suivant jusqu'à 0
-      
+
       /* Il faut redonner aux pions qui n'ont pas encore été déplacés, la capacité d'avancer de 2 cases, puisque
       par défaut on les avait tous pénalisés (cf. plus haut traitement des pions dans le 'switch'             */
       [self OkDeuxCasesPionsBoard:fenBoard];
-      
+
       /* Récupération de la chaine indiquant à qui est le Trait, et comment sont positionnés les indicateurs de Roque
       TODO : implémenter l'exploitation de cette chaine pour renseigner le board en conséquence...                 */
       strTraitEtRoque = [stringFEN substringWithRange:NSMakeRange(i+1,stringFEN.length-(i+1))];
@@ -348,14 +350,14 @@ NSString *strPieces;
       while ([strTraitEtRoque characterAtIndex:(strTraitEtRoque.length-1)] == ' ')  {
          strTraitEtRoque = [strTraitEtRoque substringWithRange:NSMakeRange(0,strTraitEtRoque.length-1)];
       }
-      
+
       // NSLog de contrôle
       NSLog(@"\nMatrice : \n%@",fenBoard);
       NSLog(@"Sous-chaîne des Pièces            : '%@'",strPieces);
       NSLog(@"Sous-chaîne de Partie             : '%@'",strTraitEtRoque);
-      
+
       [self LireSecondPartStrFEN:strTraitEtRoque];
-      
+
       /* Activation des Roques légaux selon infos de 'strTraitEtRoque' ------------------------------ */
       // Les Blancs sont en BAS
       if (sideJoueur == sideWhite){
@@ -428,19 +430,31 @@ NSString *strPieces;
          }
       }
       /* Fin d'activation les Roques légaux --------------------------------------------------------- */
-      
+
       // Réglages d'orientation et de trait
-      sideJoueur = sideWhite; sideIA = sideBlack; sideCourant = sideWhite;
-      
+      /* L'interface garde les Blancs en bas, mais le trait doit être celui du FEN.
+      On ne force donc plus 'sideCourant' à Blancs : un diagramme où les Noirs
+      ont le trait doit être analysé avec les Noirs au trait. */
+      sideJoueur = sideWhite;                    // orientation d'affichage
+      sideCourant = fenBoard->sideToMove;        // trait réel lu dans le FEN
+      sideIA = (sideCourant == sideWhite) ? sideBlack : sideWhite;
+
+      // Nouvelle position : on repart d'un historique de répétition vierge,
+      // en y intégrant la position de départ du diagramme.
+      [maMinimax resetGameHistoryWithPosition:fenBoard->zobristKey];
+      // Un nouveau diagramme peut être étudié même si la partie précédente
+      // s'était arrêtée sur un mat, un pat ou une nulle.
+      stopMatOuPat = NO;
+
       // Calcul d'EvalBoard
       monConnecteur.lblEvalBoard.cell.stringValue = [NSString stringWithFormat:@"Éval : %d",
                                                        [maMinimax EvalBoardForSide:sideWhite board:fenBoard]];
-      
+
       // Récupération du 'focus' sur le ChessView instancié par l'application
       ChessView *fenView = monConnecteur.maChessView;
-      
+
       fenView.needsDisplay = YES;
-      
+
    } // Fin de Méthode TradFenEnView
 
 
@@ -449,7 +463,7 @@ NSString *strPieces;
    // Méthode d'instance effaçant un ancien Diagramme et repositionnant les Blancs en bas,
    // ce qui implique que sideJoueur = sideWhite
    -(void)EffaceBoardBlancsEnBas:(ChessBoard *) board {
-      
+
       for (int x=0; x < 8; x ++) {
          board->pieceCase[x][0] = nil;   // effacement rangée 0
          board->pieceCase[x][1] = nil;   // effacement rangée 1
@@ -460,18 +474,18 @@ NSString *strPieces;
          board->pieceCase[x][6] = nil;   // effacement rangée 6
          board->pieceCase[x][7] = nil;   // effacement rangée 7
       }
-      
+
       // Réinitialisation de la liste des coups
       stringCoupsPartie = @"";
       [monConnecteur MaJtxtListeCoupsPartie];
 
       // Un nouveau diagramme repart d'un historique d'annulation vierge
       [board resetUndoHistory];
-      
+
       // Définition Couleurs Joueur et IA et MàJ repères de cases
       sideJoueur = sideWhite;    sideIA = sideBlack;
       [monConnecteur MajReperesCases];
-      
+
    } // Fin de Méthode EffaceBoardBlancsEnBas
 
 
@@ -482,7 +496,7 @@ NSString *strPieces;
    // ATTENTION LA MÉTHODE EST IMPLÉMENTÉE POUR ÊTRE UTILISÉE EXCLUSIVEMENT SUR DES DIAGRAMMES,
    // CÀD POUR DES BOARDS AVEC LES BLANCS EN BAS
    -(void)OkDeuxCasesPionsBoard:(ChessBoard *)board {
-      
+
       for (int x=0; x<8; x++) {
          // si un pion blanc est en rangée 1, c'est qu'il n'a pas encore avancé
          if ((board->pieceCase[x][1].type == Pion) && (board->pieceCase[x][1].side == sideWhite))
@@ -497,7 +511,7 @@ NSString *strPieces;
    // ==================================================================================================
    // Méthode d'instance effectuant la lecture des 5 derniers champs d'un code FEN
    -(void)LireSecondPartStrFEN:(NSString *)secondStr {
-      
+
       //récupération du Trait : tjs 1er caractère de la sous-chaine 'Partie'
       NSString *sTrait;
       if ([secondStr characterAtIndex:0] == 'w') {sTrait = @"Trait : Blancs"; sideCourant = sideWhite;}
@@ -506,7 +520,7 @@ NSString *strPieces;
       // Il n'y a pas de variable d'instance pour le Trait...
       monConnecteur.lblTrait.cell.stringValue = sTrait;
       NSLog(@"Phrase de la sous-chaîne du Trait : '%@'", sTrait);
-      
+
       // Récupération de l'emplacement des espaces dans la chaine pour décrypter la suite
       int e[4];   int x = 0;
       for(int i=0; i < secondStr.length; i ++)
@@ -517,48 +531,80 @@ NSString *strPieces;
             x++;
          }
       }
-      
+
       // Récupération des 4 chaines unitaires suivantes
       // Roque
       NSString *sRoque = [secondStr substringWithRange:NSMakeRange(e[0]+1, e[1]-(e[0]+1))];
       monConnecteur.maChessView->liveBoard->strRoque = sRoque;
       monConnecteur.lblRoque.cell.stringValue = [NSString stringWithFormat:@"Roque : %@", sRoque];;
       NSLog(@"Sous-chaîne du Roque              : '%@'", sRoque);
-      
-      
+
+
       // CibleEP
       NSString *sCibleEP = [secondStr substringWithRange:NSMakeRange(e[1]+1, e[2]-(e[1]+1))];
       monConnecteur.maChessView->liveBoard->strCibleEP = sCibleEP;
       monConnecteur.lblCibleEP.cell.stringValue = [NSString stringWithFormat:@"Cible e.p. : %@",sCibleEP];
       NSLog(@"Sous-chaîne de la CibleEP         : '%@'", sCibleEP);
-      
+
       // Demis
       NSString *sDemis = [secondStr substringWithRange:NSMakeRange(e[2]+1, e[3]-(e[2]+1))];
       monConnecteur.maChessView->liveBoard->nbDemis = [sDemis intValue];
       monConnecteur.lbl50Coups.cell.stringValue = [NSString stringWithFormat:@"50 demis : %@", sDemis];
       NSLog(@"Sous-chaîne du n° des Demis       : '%@'", sDemis);
-      
+
       // Coup : tjs dernier caractère de la chaine
       NSString *sCoup = [secondStr substringWithRange:NSMakeRange(e[3]+1,secondStr.length-(e[3]+1))];
       monConnecteur.maChessView->liveBoard->nbEntiers = [sCoup intValue];
       monConnecteur.lblNumCoup.cell.stringValue = [NSString stringWithFormat:@"Coup n° : %@", sCoup];;
       NSLog(@"Sous-chaîne du n° du Coup         : '%@'\n", sCoup);
-   
+
+      /* La liste des coups doit démarrer au numéro indiqué par le FEN,
+      sinon un nouveau diagramme continuerait la numérotation du précédent. */
+      int nCoupFEN = [sCoup intValue];
+      numCoup = (nCoupFEN > 0) ? nCoupFEN : 1;
+
+      /* CORRECTION IMPORTANTE : le moteur doit être synchronisé avec le FEN.
+      Avant, seuls les textes de l'interface étaient mis à jour : le plateau
+      gardait l'ancien trait, les anciens droits de roque et l'ancienne cible
+      e.p., et la clé Zobrist restait celle de la position précédente.
+      Toutes les mesures et toutes les recherches sur un diagramme étaient donc
+      faussées. On recopie maintenant l'état complet dans le plateau moteur. */
+      ChessBoard *b = monConnecteur.maChessView->liveBoard;
+      b->sideToMove = sideCourant;
+
+      uint8_t rights = 0;
+      if ([sRoque containsString:@"K"]) rights |= 0b0001;
+      if ([sRoque containsString:@"Q"]) rights |= 0b0010;
+      if ([sRoque containsString:@"k"]) rights |= 0b0100;
+      if ([sRoque containsString:@"q"]) rights |= 0b1000;
+      b->castlingRights = rights;
+
+      b->enPassantFile = -1;
+      if (sCibleEP.length > 0 && [sCibleEP characterAtIndex:0] != '-') {
+         unichar c = [sCibleEP characterAtIndex:0];
+         if (c >= 'a' && c <= 'h') {
+            b->enPassantFile = (int8_t)(c - 'a');
+         }
+      }
+
+      [b recomputeZobristKey];
+      [b recomputeKingSquares];
+
    } // !LireSecondPartStrFEN
 
-   
+
    // ==================================================================================================
    // Méthode permettant d'accéder à MakeIAMoveForSide sans passer de params et donc de l'utiliser
    // dans un NSTimer
    -(void)LancerCoupNoirs {
-      
+
       ChessView  *viewEC  = monConnecteur.maChessView;
       ChessBoard *boardEC = monConnecteur.maChessView->liveBoard;
-      
+
       [viewEC MakeIAMoveForSide:sideBlack Board:boardEC];
    }
 
-   
+
    // ==================================================================================================
    // REALISATION DES DEPLACEMENTS CALCULÉS PAR L'IA  -  Version silencieuse de 'MakeIAMoveForSide'
    // permettant à l'IA de jouer des deux côtés alternativement, tout en testant le 'moteur'
@@ -567,21 +613,33 @@ NSString *strPieces;
       sideCourant = side; // affectation nécessaire car MakeIAMoveFS peut être appelée à tout moment
       Move *aiMove = [maMinimax BestMoveForSide:side Board:board];
       ChessBoard* savedBoard = board.copy; // Sauvegardé pour usage dans 'ConvertEnStringMove' avt 'PerformMove'
-      
+
       /* RÉALISATION EFFECTIVE DU MOVE  ----  Il ne s'agit pas ici d'un "move de test" défait plus tard
       par un 'unmakeMove'. On utilise donc un Cast forcé vers un 'void', car un 'MoveState' retourné ne
       serait pas utilisé par un unmakeMove à suivre, ce qui créerait une alerte du compilateur.      */
       // MoveState st = [board makeMove:aiMove];
       (void)[board makeMove:aiMove];
-      
+
+      /* Historique de la partie réelle : indispensable en mode IA vs IA.
+      Sans cet appel, chaque nouvelle recherche repartait d'un historique vide
+      et le moteur ne pouvait pas détecter les répétitions entre deux coups
+      réellement joués (d'où des parties qui tournaient indéfiniment). */
+      [maMinimax recordMoveInGameHistory:board->zobristKey];
+
+      /* La triple répétition est constatée ici mais l'affichage (liste des
+      coups, alerte) est différé dans le bloc principal, APRÈS l'ajout du coup
+      à la liste : sinon le « 1/2-1/2 » apparaîtrait avant le coup. */
+      BOOL repetitionTriple = [maMinimax isThreefoldRepetition:board->zobristKey];
+      if (repetitionTriple) stopMatOuPat = YES;
+
       /* Sauvegarde des indic de roque  et de prise e.p. car RAZ plus loin par 'TestEchecFavSide' (???)
       avant de pouvoir les exploiter dans 'ConvertEnStringMove'
       NOTER : c'est 'PerformMove' qui positionne les indicateurs de roque */
       BOOL roque = petitRoque;         BOOL ROQUE = grandRoque;         BOOL ENPASS = enPassant;
-      
+
       /* AJOUT DU COUP IA À LA LISTE DE CEUX DÉJÀ JOUÉS
       EXTRACTION ET TRANSFORMATION de la chaine contenue dans 'move' en notation plus standard */
-       
+
       /* VÉRIF OBSOLÈTE CPTE TENU DE LA GESTION PAR L'IA DE SES PROPRES PROMOTIONS
       Vérification s'il y a une promo de pion à réaliser
       Test à faire avant 'TestEchecFavSide' car la promo peut générer une mise en échec
@@ -590,50 +648,53 @@ NSString *strPieces;
          if (aiMove.dest.y == 0 || aiMove.dest.y == 7)
             promPion = [board SelectPromoPion:pionPromo auRang:aiMove.dest.y];
       } */
-      
+
       /* Récup info d'une mise en échec éventuelle et de Prise e.p. pour renseigner 'ConvertEnStringMove'
       Bizarrement 'TestEchecForSide' RAZ les indic de Roque et de Prise e.p., d'où la sauvegarde ci-avant */
       //NSString *strEchec = [Diagramme SilentTestEchecFavSide:side Board:board];
       NSString *strEchec = [maMinimax TestEchecFavSide:side Board:board];
-      
+
       NSLog(@"\nLe Move effectué par les %@ est : %@", (sideCourant == 2)? @"Blancs":@"Noirs ", aiMove);
       if (![strEchec isEqual:@""]) NSLog(@"\nLa chaîne d'échec est : '%@'", strEchec);
-      
+
       // Restauration des indicateurs de roque pour utilisation dans 'ConvertEnStringMove'
       petitRoque = roque;
       grandRoque = ROQUE;
       enPassant = ENPASS;
-      
+
       // REVOIR @"" PASSÉ À PROMPION ???!!! CPTE TENU DE LA GESTION PAR L'IA DE SES PROPRES PROMOS
       NSMutableString* bestMoveIA = [MoveToStr ConvertEnStringMove:aiMove    PromPion:@""
                                                              StrEchec:strEchec     Board:savedBoard];
-      
+
       /* Ligne déplacée dans le Thread Principal ci dessous
       [MoveToStr MettreEnFormeChaine:bestMoveIA Protagoniste:(side == sideWhite)? @"B":@"N"]; */
-      
+
       // Test examinant si le coup IA met le Joueur Mat...
       Side otherSide = (side == sideWhite)? sideBlack : sideWhite;
       NSSet *movesPossibles = [maMinimax PossibleMovesForSide:otherSide board:board];
-      
+
       /* Ligne déplacée dans le thread principal
       if (movesPossibles.count == 0) [Diagramme SilentAlertMsgPatMatSide:otherSide onBoard:board]; */
-      
-      
+
+
       // MAIN THREAD POUR MàJ DE L'UI
       dispatch_async(dispatch_get_main_queue(), ^{
-          
+
          // 1) Mise en forme de la chaîne (appelle MaJtxtListeCoupsPartie)
          [MoveToStr MettreEnFormeChaine:bestMoveIA Protagoniste:(side == sideWhite)? @"B":@"N"];
-         
+
+         // 1bis) Triple répétition : le résultat est ajouté après le coup
+         if (repetitionTriple) [board VerifierTripleRepetition];
+
          // 2) Notification Pat/Mat si nécessaire
          if (movesPossibles.count == 0) {
             //[Diagramme SilentAlertMsgPatMatSide:otherSide onBoard:board];
             [monConnecteur AlertMsgPatMatSide:otherSide onBoard:board];
          }
-         
+
          // 3) MISE À JOUR 'STATUS BAR' HORS EVAL ET TRAIT
          [self SilentMajStatusBarViaMove:aiMove PrecBoard:savedBoard StrCheck:strEchec];
-          
+
          // 4) MISE À JOUR DE L'AFFICHAGE DE L'ÉVAL DU BOARD APRÈS LE COUP
          /* int finalEval = [Minimax EvalBoardForSide:sideWhite board:board];
          if (finalEval > 0)
@@ -642,13 +703,13 @@ NSString *strPieces;
             monConnecteur.lblEvalBoard.cell.title = [NSString stringWithFormat:@"Éval : %d", finalEval]; */
          NSLog(@"EvalWhitePOV = %d, Indicator = %@", evalWhitePOV, [ChessView VisualIndicator:evalWhitePOV]);
          monConnecteur.lblEvalBoard.cell.title = [ChessView VisualIndicator:evalWhitePOV];
-          
+
          // 5) L'IA ayant joué on inverse sideCourant
          sideCourant = (sideCourant == sideWhite) ? sideBlack : sideWhite;
          monConnecteur.lblTrait.cell.stringValue = (sideCourant == sideWhite)? @"Trait : Blancs": @"Trait : Noirs";
-         
+
       });
-      
+
    } // !SilentMakeIAMoveForSide
 
 
@@ -686,13 +747,13 @@ NSString *strPieces;
             }  // fin if
          } // fin for
       } // Sortie du for
-      
+
       // Il est nécessaire de parcourir la boucle de détection d'ÉCHEC ci-avant jusqu'au bout sans en
       // sortir à la première détection, ceci afin de pouvoir comptabiliser les échecs multiples. On peut
       // ensuite afficher une boite de dialogue signifiant l'ÉCHEC quand il est effectivement avéré.
-      
+
       return strEchec;
-      
+
    }  // !SilentTestEchecFavSide
 
     Fin de méthode obsolète à désactiver */
@@ -759,10 +820,10 @@ NSString *strPieces;
          while ([stringCoupsPartie characterAtIndex:(stringCoupsPartie.length-1)] == '+')  {
             stringCoupsPartie = [stringCoupsPartie substringWithRange:NSMakeRange(0,stringCoupsPartie.length-1)];
          }
-         
+
          // Mise à jour 'Status Bar'
          monConnecteur.lblEchec.cell.stringValue = @"Échec et Mat !";
-         
+
          // Boite de dialogue
          if (side == sideBlack)
          {  msgTitre = @"Les  NOIRS  sont Mat !";
@@ -780,11 +841,11 @@ NSString *strPieces;
             stringCoupsPartie = [stringCoupsPartie stringByAppendingString:@"#\n\t0-1"];
             [monConnecteur MaJtxtListeCoupsPartie];
          }
-         
+
          stopMatOuPat = YES;
-         
+
       } // fin if de niv 1 et de MAT
-      
+
       // PAT - Mais si au contraire il n'y a pas situation d'échec, c'est que 'side' est simplement Pat
       else
       {
@@ -792,7 +853,7 @@ NSString *strPieces;
          // Mise à jour de la liste des coups et du contrôle 'textView'
          stringCoupsPartie = [stringCoupsPartie stringByAppendingString:@"\n\t1/2-1/2"];
          [monConnecteur MaJtxtListeCoupsPartie];
-         
+
          NSString *msgTitre;
          NSString *msgInfo;
          if (side == sideBlack)
@@ -803,12 +864,12 @@ NSString *strPieces;
          {  msgTitre = @"Les  BLANCS  sont Pat !";
             msgInfo = @"Le Roi Blanc est Pat, la partie est déclarée nulle !";
          }
-         
+
          // Mise à jour 'Status Bar'
          monConnecteur.lblEchec.cell.stringValue = @"Pat !";
-         
+
          stopMatOuPat = YES;
-         
+
       } // fin else de niv 1 et de PAT
    } // Fin de Méthode 'SilentAlertMsgPatMatSide'
 

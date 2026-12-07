@@ -47,6 +47,14 @@ ce qui permettra notamment de faire des copies d'objets ChessBoard, ...ce dont n
                                           // 15 -> qkQK
       @public int8_t    enPassantFile;    // -1 ou 0..7
       @public Side      sideToMove;
+
+      /* Cache des positions des rois, indexé par la valeur de 'Side'
+      (0 = invalid, 1 = Noirs, 2 = Blancs). Ce cache évite de reparcourir
+      les 64 cases à chaque appel de IsKingInCheck, qui est très fréquent
+      pendant la recherche. Il est maintenu par make/unmake et reconstruit
+      automatiquement s'il devient incohérent. */
+      @public int       kingX[3];
+      @public int       kingY[3];
    }
 
    // 'lastmove' est le dernier move réalisé, déclaré ici, mais défini dans 'PerformMove'
@@ -79,6 +87,13 @@ ce qui permettra notamment de faire des copies d'objets ChessBoard, ...ce dont n
 
    -(NSString *) description;
 
+   // Recalcule entièrement la clé Zobrist à partir du plateau et de l'état courant.
+   // Utile après un chargement de FEN ou une modification directe des pièces.
+   -(void)       recomputeZobristKey;
+
+   // Reconstruit le cache des positions des rois en balayant les 64 cases.
+   -(void)       recomputeKingSquares;
+
    -(void)       PremCoupAIBlancs;
 
    -(PieceType)  SelectPromoPionForSide:(Side)side;
@@ -92,6 +107,11 @@ ce qui permettra notamment de faire des copies d'objets ChessBoard, ...ce dont n
    -(void)       ProposerNulle50Coups;
 
    -(void)       AlertePartieNulle;
+
+   /* Vérifie la triple répétition de la position courante. Si elle est
+   constatée, termine la partie comme nulle (message, liste des coups,
+   arrêt de l'IA) et renvoie YES. */
+   -(BOOL)       VerifierTripleRepetition;
 
    -(Move *)     buildMoveFrom:(Pos *)start
                             to:(Pos *)dest

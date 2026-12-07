@@ -14,8 +14,11 @@
    // Méthode d'instance 'makeMove' permettant de réaliser un move fictif ou réel
    -(MoveState)makeMove:(Move *)m
    {
-      NSAssert(m.fromSquare == m.start.y * 8 + m.start.x, @"Move incohérent: fromSquare");
-      NSAssert(m.toSquare   == m.dest.y  * 8 + m.dest.x,  @"Move incohérent: toSquare");
+      /* Les coups générés par le moteur sont "compacts" : ils ne contiennent que
+      fromSquare et toSquare. On vérifie donc directement ces deux valeurs,
+      sans accéder aux objets Pos (qui ne sont créés qu'à la demande pour l'UI). */
+      NSAssert(m.fromSquare >= 0 && m.fromSquare < 64, @"Move incohérent: fromSquare");
+      NSAssert(m.toSquare   >= 0 && m.toSquare   < 64, @"Move incohérent: toSquare");
       
       #ifdef DEBUG_ZOBRIST
          uint64_t hashAnteMove = zobristKey;
@@ -115,6 +118,12 @@
       /*----------------------- DÉPLACEMENT PRINCIPAL -----------------------------*/
       pieceCase[tx][ty] = moving;
       pieceCase[fx][fy] = nil;
+
+      // Mise à jour du cache des rois si c'est le roi qui se déplace.
+      if (moving.type == Roi) {
+         kingX[moving.side] = tx;
+         kingY[moving.side] = ty;
+      }
       
       zobristKey ^= zobristPiece[moving.side][moving.type][toSq];
       
@@ -187,8 +196,19 @@
          st.oldType = moving.type;
          
          zobristKey ^= zobristPiece[moving.side][Pion][toSq];
-         moving.type = m.promotionType; // ✅ Utiliser m.promotionType
-         zobristKey ^= zobristPiece[moving.side][Dame][toSq];
+
+         /* CORRECTION IMPORTANTE (hash de promotion) :
+         On retire bien le pion de la clé Zobrist, puis on ajoute la pièce réellement
+         choisie par le joueur ou par le moteur (Dame, Tour, Fou ou Cavalier).
+         Avant, le code ajoutait toujours une Dame, ce qui rendait la clé fausse
+         pour toute sous-promotion (et donc la table de transposition incohérente). */
+         PieceType promotion = m.promotionType;
+         if (promotion != Dame && promotion != Tour &&
+             promotion != Fou  && promotion != Cava) {
+            promotion = Dame;   // sécurité si l'appelant n'a pas renseigné le type
+         }
+         moving.type = promotion;
+         zobristKey ^= zobristPiece[moving.side][promotion][toSq];
          
          /* LOG_PROMO(@"%@ pawn promotes at (%d,%d)",
                    (moving.side == sideWhite ? @"White" : @"Black"),
@@ -322,6 +342,12 @@
       
       /*----------------------- DÉPLACEMENT PRINCIPAL -----------------------------*/
       pieceCase[fx][fy] = moving;
+
+      // Restauration du cache des rois lors de l'annulation d'un coup de roi.
+      if (moving.type == Roi) {
+         kingX[moving.side] = fx;
+         kingY[moving.side] = fy;
+      }
       
       /*----------------------- ZOBRIST — ajouter pièce sur fromSq ----------------*/
       zobristKey ^= zobristPiece[moving.side][moving.type][fromSq];
@@ -399,6 +425,57 @@
       
       
    } // !unmakeMove
+
+
+   // ==================================================================================================
+   // Coup nul (null move) utilisé par l'élagage Null Move Pruning.
+   // Un "coup nul" consiste à passer son tour sans déplacer de pièce. Pour que la position
+   // reste cohérente, il faut impérativement :
+   //   1) changer le camp qui doit jouer ;
+   //   2) retirer la cible de prise en passant (elle ne survit pas à un changement de trait) ;
+   //   3) inverser le bit de trait dans la clé Zobrist.
+   // La fonction renvoie un MoveState minimal permettant de tout restaurer ensuite.
+   -(MoveState)makeNullMove
+   {
+      MoveState st = {0};
+      st.oldCastleRights  = castlingRights;
+      st.oldEnPassantFile = enPassantFile;
+
+      // On retire l'ancienne cible e.p. de la clé avant de l'effacer.
+      if (enPassantFile != -1) {
+         zobristKey ^= zobristEnPassant[enPassantFile];
+      }
+      enPassantFile = -1;
+
+      // Changement de camp + mise à jour du hash.
+      zobristKey ^= zobristSide;
+      sideToMove = (sideToMove == sideWhite) ? sideBlack : sideWhite;
+
+      return st;
+   }
+
+
+   // ==================================================================================================
+   // Annulation du coup nul. Les opérations sont exactement symétriques de 'makeNullMove'.
+   -(void)unmakeNullMove:(MoveState)st
+   {
+      // Retour au camp précédent.
+      sideToMove = (sideToMove == sideWhite) ? sideBlack : sideWhite;
+      zobristKey ^= zobristSide;
+
+      // On retire la cible e.p. courante (normalement -1) puis on restaure l'ancienne.
+      if (enPassantFile != -1) {
+         zobristKey ^= zobristEnPassant[enPassantFile];
+      }
+      enPassantFile = st.oldEnPassantFile;
+      if (enPassantFile != -1) {
+         zobristKey ^= zobristEnPassant[enPassantFile];
+      }
+
+      // Les droits de roque ne changent jamais lors d'un coup nul, mais on les restaure
+      // quand même par symétrie et pour rendre le code robuste aux évolutions futures.
+      castlingRights = st.oldCastleRights;
+   }
 
 
    // ==================================================================================================

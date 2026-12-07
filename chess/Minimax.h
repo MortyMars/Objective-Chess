@@ -30,6 +30,10 @@ LMR_REDUCTION_2 à 3 pour gratter encore de la profondeur.                      
 // Historique des positions pour détection de répétition
 #define MAX_GAME_LENGTH 512
 
+// Profondeur maximale (en demi-coups) couverte par les tables indexées par 'ply'.
+// 128 laisse une large marge au-dessus des profondeurs réellement utilisées.
+#define MAX_PLY 128
+
 
 @class Move, ChessBoard; // compte tenu de l'appel de ces 2 classes dans la classe Minimax
 
@@ -50,10 +54,11 @@ LMR_REDUCTION_2 à 3 pour gratter encore de la profondeur.                      
       NSTimeInterval evalTotalTime;
       NSTimeInterval moveGenTotalTime ;
 
-      // Variables de cache
-      NSMutableDictionary *evalCache;
-      int cacheHits;
-      int cacheMisses;
+      // NOTE : l'ancien cache 'evalCache' (NSMutableDictionary) a été supprimé.
+      // Il était alloué mais jamais utilisé. Après l'optimisation de l'évaluation
+      // en une seule passe, un cache n'est pas nécessaire dans l'immédiat ;
+      // il pourra être réintroduit plus tard, après mesure, sous forme de table
+      // C indexée par la clé Zobrist.
 
       // Tableau pour Heuristic History
       int historyTable[2][8][8][8][8];  // [side][fromX][fromY][toX][toY]
@@ -63,8 +68,11 @@ LMR_REDUCTION_2 à 3 pour gratter encore de la profondeur.                      
       int   _idBestScore;
       
       /* Killer Moves
-      Noter qu'une max depth Negamax 'limitée' à 64 nous laisse de la marge   */
-      Move *_killerMoves[64][2][2]; // [max depth Negamax] [side 0=W 1=B] [slot]
+      Ils sont indexés par 'ply' (distance depuis la racine) et non par profondeur
+      restante. Ainsi, deux branches différentes à la même profondeur ne partagent
+      plus le même killer, et les killers restent utiles d'une itération
+      d'approfondissement à l'autre. */
+      Move *_killerMoves[MAX_PLY][2][2]; // [ply] [side 0=W 1=B] [slot]
       
       // Historique de positions, dédié à la recherche
       uint64_t positionHistory[MAX_GAME_LENGTH];
@@ -155,8 +163,19 @@ LMR_REDUCTION_2 à 3 pour gratter encore de la profondeur.                      
    // RAZ de l'historique de game
    -(void)resetGameHistory;
 
+   /* RAZ puis enregistrement immédiat de la position de départ. Indispensable
+   pour que la triple répétition compte aussi le retour à la position initiale
+   d'une partie ou d'un diagramme. */
+   -(void)resetGameHistoryWithPosition:(uint64_t)zobristKey;
+
    // Tronque l'historique de partie (utilisé par 'Take Back' pour rester cohérent)
    -(void)truncateGameHistoryToCount:(int)count;
+
+   /* Détecte la triple répétition d'une position dans la partie réelle.
+   On compte les occurrences de la clé Zobrist dans gameHistory : la position
+   courante y est déjà enregistrée après chaque coup. Trois occurrences
+   signifient que la même position s'est produite trois fois (règle FIDE). */
+   -(BOOL)isThreefoldRepetition:(uint64_t)zobristKey;
 
    
 

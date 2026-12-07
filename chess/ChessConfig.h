@@ -21,6 +21,18 @@
    // ==== CONSTANTES DU MOTEUR =================
    #define DELTA_MARGIN 100   // Sécurité = 1 pion
 
+   /* Interrupteurs de diagnostic, utiles pour comparer le moteur avec et sans
+   une technique d'élagage. Ils sont à 0 par défaut (technique active).
+   On peut les passer à 1 sur la ligne de commande de compilation :
+      clang ... -DDISABLE_NULL_MOVE=1
+   Cela permet de vérifier qu'une optimisation ne dégrade pas la qualité du jeu. */
+   #ifndef DISABLE_NULL_MOVE
+      #define DISABLE_NULL_MOVE 0
+   #endif
+   #ifndef DISABLE_LMR
+      #define DISABLE_LMR 0
+   #endif
+
    // ==== LOGGING ==============================
    #define LOG_EP(fmt, ...) NSLog(@"🟡 EP  " fmt, ##__VA_ARGS__)
    #define LOG_CASTLE(fmt, ...) NSLog(@"🏰 " fmt, ##__VA_ARGS__)

@@ -406,6 +406,7 @@ BOOL engineIsBusy = NO;
       // REPRISE DU PROJET
       // Mise à jour de l'historique avec le coup AI
       [maMinimax recordMoveInGameHistory:liveBoard->zobristKey];
+      [liveBoard VerifierTripleRepetition];
       
       // Affichage du coup IA en Log
       if (sideIA == sideBlack) {
@@ -581,6 +582,7 @@ BOOL engineIsBusy = NO;
       // REPRISE DU PROJET
       // Mise à jour de l'historique avec le coup Joueur
       [maMinimax recordMoveInGameHistory:liveBoard->zobristKey];
+      [liveBoard VerifierTripleRepetition];
       
       // Gestion des indicateurs d'affichage du Roque dans la liste des coups joués
       petitRoque = NO;
@@ -708,6 +710,7 @@ BOOL engineIsBusy = NO;
       // REPRISE DU PROJET
       // Mise à jour de l'historique avec le coup AI
       [maMinimax recordMoveInGameHistory:board->zobristKey];
+      [board VerifierTripleRepetition];
       
       /* Sauvegarde des indicateurs de roque et de prise e.p. car RAZ plus loin par 'TestEchecFavSide' (???)
       avant de pouvoir les exploiter dans 'ConvertEnStringMove'

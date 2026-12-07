@@ -42,11 +42,22 @@
    -(id)initWithStart:(Pos *)start
                  Dest:(Pos *)dest;
 
+   /* Initialiseur "compact" sans allocation de Pos.
+   C'est celui qu'utilise le moteur pour ses coups internes : seules les
+   coordonnées 0..63 sont stockées. Les propriétés 'start' et 'dest' sont
+   reconstruites à la demande (voir Move.m) pour l'interface et les tests. */
+   -(id)initWithFromSquare:(Square)fromSquare
+                  toSquare:(Square)toSquare;
+
    // ✨ méthode (de classe) de confort (sucre syntaxique)
    +(Move *)newMoveFromX:(int)x
                        Y:(int)y
                     ToNx:(int)nx
                       Ny:(int)ny;
+
+   // Variante compacte de la méthode ci-dessus, sans objet Pos.
+   +(Move *)newMoveFromSquare:(Square)fromSquare
+                     toSquare:(Square)toSquare;
 
    
    // Méthodes 'system'

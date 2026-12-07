@@ -88,23 +88,29 @@
    
    // ==============================================================================
    // Méthode d'encodage d'un Move
+   // On stocke uniquement les deux cases (6 bits chacune) et le type de promotion
+   // (4 bits). Les drapeaux capture/roque/e.p. ne sont pas nécessaires : le coup
+   // récupéré depuis la TT sert seulement à l'ordonnancement, et il est comparé
+   // aux coups réellement générés par leurs cases départ/arrivée.
    -(int16_t)encodeMove:(Move *)move {
        if (!move) return 0;
        
-       // Format: fromSq (6 bits) | toSq (6 bits) | flags (4 bits)
-       // flags: bit 0=capture, bit 1=castle, bit 2=enPassant, bit 3=promotion
        int16_t encoded = 0;
-       
        encoded |= (move.fromSquare & 0x3F);           // bits 0-5
        encoded |= ((move.toSquare & 0x3F) << 6);      // bits 6-11
-       
-       uint8_t flags = 0;
-       if (move.isCapture)   flags |= 0x1;
-       if (move.isCastling)  flags |= 0x2;
-       if (move.isEnPassant) flags |= 0x4;
-       if (move.isPromotion) flags |= 0x8;
-       
-       encoded |= (flags << 12);                       // bits 12-15
+
+       // 0 = pas une promotion ; 1 = Dame ; 2 = Tour ; 3 = Fou ; 4 = Cavalier.
+       uint8_t promo = 0;
+       if (move.isPromotion) {
+          switch (move.promotionType) {
+             case Dame: promo = 1; break;
+             case Tour: promo = 2; break;
+             case Fou:  promo = 3; break;
+             case Cava: promo = 4; break;
+             default:   promo = 1; break;
+          }
+       }
+       encoded |= (promo << 12);                       // bits 12-15
        
        return encoded;
    }
@@ -125,11 +131,16 @@
        
        Move *move = [Move newMoveFromX:fx Y:fy ToNx:tx Ny:ty];
        
-       uint8_t flags = (encoded >> 12) & 0xF;
-       move.isCapture   = (flags & 0x1) != 0;
-       move.isCastling  = (flags & 0x2) != 0;
-       move.isEnPassant = (flags & 0x4) != 0;
-       move.isPromotion = (flags & 0x8) != 0;
+       uint8_t promo = (encoded >> 12) & 0xF;
+       if (promo != 0) {
+          move.isPromotion = YES;
+          switch (promo) {
+             case 2:  move.promotionType = Tour; break;
+             case 3:  move.promotionType = Fou;  break;
+             case 4:  move.promotionType = Cava; break;
+             default: move.promotionType = Dame; break;
+          }
+       }
        
        return move;
    }

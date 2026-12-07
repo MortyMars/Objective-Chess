@@ -85,20 +85,28 @@
       après ajout d'un retour chariot pour un nouveau coup Blancs
       ou après ajout d'espaces pour un nouveau coup Noirs
       
-      Cas du 1er demi-coup de la partie (des Blancs donc) quand il est joué par le Joueur,
-      sachant que le premier demi-coup quand il est joué par l'IA est géré par PremCoupAIBlancs */
-      if ((sideCourant == sideWhite) && [stringCoupsPartie isEqual:@""]) {
-         stringCoupsPartie = [stringCoupsPartie stringByAppendingString:@"1.\t"];
-      }
-      // Cas des autres demi-coups joués par les Blancs
-      else if (sideCourant == sideWhite)  {
+      'numCoup' contient toujours le numéro du coup complet en cours.
+      Il est incrémenté après le demi-coup des Blancs (le prochain coup
+      Blancs portera le numéro suivant). Quand le premier demi-coup d'un
+      diagramme est joué par les Noirs, on affiche aussi son numéro. */
+      if (sideCourant == sideWhite) {
+         if (![stringCoupsPartie isEqual:@""]) {
+            stringCoupsPartie = [stringCoupsPartie stringByAppendingString:@"\n"];
+         }
          stringCoupsPartie = [stringCoupsPartie stringByAppendingString:
-                              [NSString stringWithFormat:@"\n%d.\t",numCoup]];
-         numCoup = numCoup + 1; // incrémentation du numéro de coup, initialisé à 2 au départ
+                              [NSString stringWithFormat:@"%d.\t", numCoup]];
+         numCoup = numCoup + 1;
       }
       // Cas des demi-coups joués par les Noirs
       else if (sideCourant == sideBlack) {
-         stringCoupsPartie = [stringCoupsPartie stringByAppendingString:@"\t\t"];
+         if ([stringCoupsPartie isEqual:@""]) {
+            // Diagramme dont le trait est aux Noirs : afficher le n° du coup
+            stringCoupsPartie = [stringCoupsPartie stringByAppendingString:
+                                 [NSString stringWithFormat:@"%d.\t\t", numCoup]];
+            numCoup = numCoup + 1;
+         } else {
+            stringCoupsPartie = [stringCoupsPartie stringByAppendingString:@"\t\t"];
+         }
       }
       
       // Ajout du coup proprement dit, après la mise en forme

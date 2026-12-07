@@ -11,32 +11,36 @@
 
 @implementation Move
 
+   // On force l'existence des variables _start et _dest. Les getters sont
+   // redéfinis plus bas pour reconstruire un Pos à la demande.
+   @synthesize start = _start;
+   @synthesize dest  = _dest;
+
+
    // ==================================================================================================
-   // Méthode d'instance retournant un Move sur la base d'une position de départ et d'une position de
-   // destination
-   - (id)initWithStart:(Pos *)start Dest:(Pos *)dest
+   // Initialisation "compact" : on ne stocke que les deux numéros de case (0..63).
+   // Aucun objet Pos n'est créé. C'est le chemin utilisé par le moteur pendant la recherche.
+   - (id)initWithFromSquare:(Square)fromSquare toSquare:(Square)toSquare
    {
       self = [super init];
       if (self) {
-         
-         _start = start;
-         _dest  = dest;
+         _fromSquare = fromSquare;
+         _toSquare   = toSquare;
+         _start      = nil;   // reconstruits à la demande par les getters
+         _dest       = nil;
 
-         _fromSquare = start.y * 8 + start.x;
-         _toSquare   = dest.y  * 8 + dest.x;
-         
-         _promotionType = Dame;  // ✨ Promotion en Dame par défaut
-         
+         _promotionType = Dame;  // Promotion en Dame par défaut
+
          _movingPiece   = nil;
          _capturedPiece = nil;
-         
+
          _isCapture     = NO;
          _isPromotion   = NO;
          _wasPromotion  = NO;
          _isCastling    = NO;
          _givesCheck    = NO;
          _isEnPassant   = NO;
-         
+
          _oldType       = 0;
          _orderingScore = 0;
       }
@@ -45,13 +49,52 @@
 
 
    // ==================================================================================================
-   // Implémentation Méthode de confort, plus lisible
+   // Initialisation historique à partir de deux objets Pos.
+   // On en profite pour passer par l'initialiseur compact, afin de garder une seule
+   // source de vérité pour les cases de départ et d'arrivée.
+   - (id)initWithStart:(Pos *)start Dest:(Pos *)dest
+   {
+      self = [self initWithFromSquare:SQ(start.x, start.y)
+                             toSquare:SQ(dest.x, dest.y)];
+      if (self) {
+         _start = start;
+         _dest  = dest;
+      }
+      return self;
+   }
+
+
+   // ==================================================================================================
+   // Getters "paresseux" : l'interface et les tests utilisent encore move.start / move.dest.
+   // Pour ne pas les casser, on reconstruit les objets Pos seulement au moment où ils sont demandés.
+   - (Pos *)start
+   {
+      if (!_start) {
+         _start = [Pos posWithX:SQ_X(_fromSquare) y:SQ_Y(_fromSquare)];
+      }
+      return _start;
+   }
+
+   - (Pos *)dest
+   {
+      if (!_dest) {
+         _dest = [Pos posWithX:SQ_X(_toSquare) y:SQ_Y(_toSquare)];
+      }
+      return _dest;
+   }
+
+
+   // ==================================================================================================
+   // Implémentation Méthode de confort, plus lisible.
+   // Elle n'alloue plus de Pos : elle passe directement par l'initialiseur compact.
    +(Move *)newMoveFromX:(int)x Y:(int)y ToNx:(int)nx Ny:(int)ny
    {
-       Pos *s = [Pos posWithX:x y:y];
-       Pos *d = [Pos posWithX:nx y:ny];
+       return [self newMoveFromSquare:SQ(x, y) toSquare:SQ(nx, ny)];
+   }
 
-       return [[Move alloc] initWithStart:s Dest:d];
+   +(Move *)newMoveFromSquare:(Square)fromSquare toSquare:(Square)toSquare
+   {
+       return [[self alloc] initWithFromSquare:fromSquare toSquare:toSquare];
    }
 
 
@@ -67,6 +110,8 @@
        m.isCapture     = self.isCapture;
        m.isCastling    = self.isCastling;
        m.isPromotion   = self.isPromotion;
+       m.wasPromotion  = self.wasPromotion;
+       m.givesCheck    = self.givesCheck;
        m.oldType       = self.oldType;
        m.promotionType = self.promotionType;  // ✨ NOUVEAU
        m.isEnPassant   = self.isEnPassant;
