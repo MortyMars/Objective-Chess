@@ -32,3 +32,9 @@ _doc_annexe/
 _historique/
 _parties_tests_IA
 
+
+# Distribution locale (script build_universal.sh)
+dist/
+
+# Fichiers divers
+Audit*.pdf

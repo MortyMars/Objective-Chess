@@ -72,6 +72,10 @@
    -(void)highlightHintSquareStart:(Pos *)start dest:(Pos *)dest;
    -(void)clearHintHighlight;
 
+   // Méthodes gérant la surbrillance du dernier coup IA
+   -(void)highlightIaSquareStart:(Pos *)start dest:(Pos *)dest;
+   -(void)clearIaHighlight;
+
 
 @end
 

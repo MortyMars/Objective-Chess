@@ -382,6 +382,9 @@ BOOL engineIsBusy = NO;
       Move *aiMove = [maMinimax BestMoveForSide:sideIA Board:liveBoard];
       
       ChessBoard* savedBoard = liveBoard.copy; // Sauvegardé pour ConvertEnStringMove avant PerformMove
+
+      // Sauvegarde de l'état avant ce coup réel, pour une éventuelle annulation
+      [liveBoard saveUndoState];
       
       /* RÉALISATION EFFECTIVE DU MOVE  ----  Il ne s'agit pas ici d'un "move de test" défait plus tard
       par un 'unmakeMove'. On utilise donc un Cast forcé vers un 'void', car un 'MoveState' retourné ne
@@ -545,6 +548,9 @@ BOOL engineIsBusy = NO;
       }
       
       ChessBoard* savedBoard = liveBoard.copy;
+
+      // Sauvegarde de l'état avant ce coup réel, pour une éventuelle annulation
+      [liveBoard saveUndoState];
       
       /* RÉALISATION EFFECTIVE DU MOVE  ----  Il ne s'agit pas ici d'un "move de test" défait plus tard
       par un 'unmakeMove'. On utilise donc un Cast forcé vers un 'void', car un 'MoveState' retourné ne
@@ -678,6 +684,9 @@ BOOL engineIsBusy = NO;
       sideCourant = side; // affect nécessaire car MakeIAMoveFS peut être appelée à tout moment de la partie
       Move *aiMove = [maMinimax BestMoveForSide:side Board:board];
       ChessBoard* savedBoard = board.copy; // Sauvegardé pour usage dans 'ConvertEnStringMove' avt le move
+
+      // Sauvegarde de l'état avant ce coup réel, pour une éventuelle annulation
+      [board saveUndoState];
       
       /* RÉALISATION EFFECTIVE DU MOVE  ----  Il ne s'agit pas ici d'un "move de test" défait plus tard
       par un 'unmakeMove'. On utilise donc un Cast forcé vers un 'void', car un 'MoveState' retourné ne

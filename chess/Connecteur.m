@@ -6,6 +6,7 @@
 // CLASSE CONTROLEUR INTERAGISSANT AVEC L'UI ET SES DIFFERENTS OBJETS
 
 #import "Connecteur.h"
+#import "ChessBoard.h"
 #import "ChessConfig.h"
 
 
@@ -48,6 +49,7 @@
    @synthesize menuFacile;
    @synthesize menuSTD;
    @synthesize menuReflechi;
+   @synthesize menuDifficile;
    @synthesize menuChampion;
 
    
@@ -109,58 +111,87 @@
    } // !MajReperesCases
 
 
+   // ==================================================================================================
+   // Bouton 'Take Back' : l'annulation est déléguée au board actuellement affiché
+   -(IBAction)TakeBackMove:(id)sender {
+      ChessBoard *board = monConnecteur.maChessView->liveBoard;
+      if (board) {
+         [board TakeBackMove:sender];
+      } else {
+         NSBeep();
+      }
+   }
+
+
    // Gestion des items du menu 'Partie->Difficulté'
    -(IBAction)SetDifficulty1:(id)sender {
-      [menuRapide    setState:YES]; // Rapide
-      [menuFacile    setState:NO];
-      [menuSTD       setState:NO];
-      [menuReflechi  setState:NO];
-      [menuChampion  setState:NO];
+      [menuRapide     setState:YES]; // Rapide
+      [menuFacile     setState:NO];
+      [menuSTD        setState:NO];
+      [menuReflechi   setState:NO];
+      [menuDifficile  setState:NO];
+      [menuChampion   setState:NO];
       NUMBER_MOVES_AHEAD = 6;
       monConnecteur.lblInfo.cell.stringValue =
                               [NSString stringWithFormat:@"Info : NUMBER_MOVES_AHEAD = %d", NUMBER_MOVES_AHEAD];
    }
 
    -(IBAction)SetDifficulty2:(id)sender {
-      [menuRapide    setState:NO];
-      [menuFacile    setState:YES]; // Facile
-      [menuSTD       setState:NO];
-      [menuReflechi  setState:NO];
-      [menuChampion  setState:NO];
-      NUMBER_MOVES_AHEAD = 7;
-      monConnecteur.lblInfo.cell.stringValue =
-                              [NSString stringWithFormat:@"Info : NUMBER_MOVES_AHEAD = %d", NUMBER_MOVES_AHEAD];
-   }
-
-   -(IBAction)SetDifficulty3:(id)sender {
-      [menuRapide    setState:NO];
-      [menuFacile    setState:NO];
-      [menuSTD       setState:YES]; // Standard
-      [menuReflechi  setState:NO];
-      [menuChampion  setState:NO];
+      [menuRapide     setState:NO];
+      [menuFacile     setState:YES]; // Facile
+      [menuSTD        setState:NO];
+      [menuReflechi   setState:NO];
+      [menuDifficile  setState:NO];
+      [menuChampion   setState:NO];
       NUMBER_MOVES_AHEAD = 8;
       monConnecteur.lblInfo.cell.stringValue =
                               [NSString stringWithFormat:@"Info : NUMBER_MOVES_AHEAD = %d", NUMBER_MOVES_AHEAD];
    }
 
-   -(IBAction)SetDifficulty4:(id)sender {
-      [menuRapide    setState:NO];
-      [menuFacile    setState:NO];
-      [menuSTD       setState:NO];
-      [menuReflechi  setState:YES]; // Réfléchi
-      [menuChampion  setState:NO];
-      NUMBER_MOVES_AHEAD = 9;
+   -(IBAction)SetDifficulty3:(id)sender {
+      [menuRapide     setState:NO];
+      [menuFacile     setState:NO];
+      [menuSTD        setState:YES]; // Standard
+      [menuReflechi   setState:NO];
+      [menuDifficile  setState:NO];
+      [menuChampion   setState:NO];
+      NUMBER_MOVES_AHEAD = 10;
       monConnecteur.lblInfo.cell.stringValue =
                               [NSString stringWithFormat:@"Info : NUMBER_MOVES_AHEAD = %d", NUMBER_MOVES_AHEAD];
    }
 
-   -(IBAction)SetDifficulty5:(id)sender {
-      [menuRapide    setState:NO];
-      [menuFacile    setState:NO];
-      [menuSTD       setState:NO];
-      [menuReflechi  setState:NO];
-      [menuChampion  setState:YES]; // Champions
-      NUMBER_MOVES_AHEAD = 10;
+   -(IBAction)SetDifficulty4:(id)sender {
+      [menuRapide     setState:NO];
+      [menuFacile     setState:NO];
+      [menuSTD        setState:NO];
+      [menuReflechi   setState:YES]; // Réfléchi
+      [menuDifficile  setState:NO];
+      [menuChampion   setState:NO];
+      NUMBER_MOVES_AHEAD = 12;
+      monConnecteur.lblInfo.cell.stringValue =
+                              [NSString stringWithFormat:@"Info : NUMBER_MOVES_AHEAD = %d", NUMBER_MOVES_AHEAD];
+   }
+
+	-(IBAction)SetDifficulty5:(id)sender {
+		[menuRapide     setState:NO];
+      [menuFacile     setState:NO];
+      [menuSTD        setState:NO];
+      [menuReflechi   setState:NO];
+      [menuDifficile  setState:YES]; // Difficile
+      [menuChampion   setState:NO];
+      NUMBER_MOVES_AHEAD = 14;
+      monConnecteur.lblInfo.cell.stringValue =
+                              [NSString stringWithFormat:@"Info : NUMBER_MOVES_AHEAD = %d", NUMBER_MOVES_AHEAD];
+	}
+
+   -(IBAction)SetDifficulty6:(id)sender {
+      [menuRapide     setState:NO];
+      [menuFacile     setState:NO];
+      [menuSTD        setState:NO];
+      [menuReflechi   setState:NO];
+      [menuDifficile  setState:NO];
+      [menuChampion   setState:YES]; // Champions
+      NUMBER_MOVES_AHEAD = 16;
       monConnecteur.lblInfo.cell.stringValue =
                               [NSString stringWithFormat:@"Info : NUMBER_MOVES_AHEAD = %d", NUMBER_MOVES_AHEAD];
    }

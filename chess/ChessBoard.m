@@ -19,6 +19,11 @@
 BOOL kVerboseMoveDebug = YES; // déclaré dans Util.h
 
 
+@interface ChessBoard ()
+   -(void)restoreUndoState:(NSDictionary *)snapshot;
+@end
+
+
 @implementation ChessBoard
 
    @synthesize lastMove; // pour accéder à lastMove hors de sa classe
@@ -40,12 +45,14 @@ BOOL kVerboseMoveDebug = YES; // déclaré dans Util.h
          // 🔴 Init pour Zobrist et état du jeu
          sideToMove = sideWhite;      // Les Blancs commencent toujours
          castlingRights = 0b1111;     // qkQK dans l'ordre des bits poids fort vers faible
-         enPassantFile = -1;          // Pas d'EP en début de partie
-         zobristKey = 0;              // Sera recalculé après SetupPieces
-         
-         _buttonAuto.title = @"AUTO";
-         
-      }
+          enPassantFile = -1;          // Pas d'EP en début de partie
+          zobristKey = 0;              // Sera recalculé après SetupPieces
+          
+          _undoStack = [NSMutableArray array];
+
+          _buttonAuto.title = @"AUTO";
+          
+       }
       return self;
    }
 
@@ -87,6 +94,9 @@ BOOL kVerboseMoveDebug = YES; // déclaré dans Util.h
       stringCoupsPartie = @"";
       numCoup = 2; // N° des coups joués, initialisé à 2 car le n°1 est intégré au 1er coup
       [monConnecteur MaJtxtListeCoupsPartie];
+
+      // Nouvelle partie : aucune annulation possible pour l'instant
+      [self resetUndoHistory];
       
       // Définition Couleurs Joueur et IA et MàJ repères de cases
       // sideJoueur = sideWhite;    sideIA = sideBlack;
@@ -180,6 +190,9 @@ BOOL kVerboseMoveDebug = YES; // déclaré dans Util.h
       stringCoupsPartie = @"";
       numCoup = 2; // N° des coups joués, initialisé à 2 car le n°1 est intégré au 1er coup
       [monConnecteur MaJtxtListeCoupsPartie];
+
+      // Nouvelle partie : aucune annulation possible pour l'instant
+      [self resetUndoHistory];
       
       // Définition Couleurs Joueur et IA et MàJ repères de cases
       // sideJoueur = sideBlack;    sideIA = sideWhite;
@@ -484,6 +497,9 @@ BOOL kVerboseMoveDebug = YES; // déclaré dans Util.h
        calcul du meilleur 1er coup IA  */
       Move* firstAImove = [maMinimax BestMoveForSide:sideWhite Board:self];
       ChessBoard* boardAvantMove = self.copy;   // sauvegardé pour ConvertEnStringMove avant PerformMove
+
+      // Sauvegarde de l'état avant ce coup réel, pour une éventuelle annulation
+      [self saveUndoState];
       
       /* RÉALISATION EFFECTIVE DU MOVE  ----  Il ne s'agit pas ici d'un "move de test" défait plus tard
       par un 'unmakeMove'. On utilise donc un Cast forcé vers un 'void', car un 'MoveState' retourné ne
@@ -818,6 +834,155 @@ BOOL kVerboseMoveDebug = YES; // déclaré dans Util.h
       });
       
    } // !onHintButton Clicked
+
+
+   // ==================================================================================================
+   // TAKE BACK - Sauvegarde de l'état AVANT chaque coup réel, puis restauration sur demande
+   // Chaque entrée contient une copie complète du board et les variables d'interface associées
+   // (liste des coups, numéros, pièces capturées, historique de répétition...).
+   -(void)saveUndoState
+   {
+      if (!_undoStack) _undoStack = [NSMutableArray array];
+
+      ChessBoard *boardCopy = [self copy];
+      NSMutableDictionary *snapshot = [NSMutableDictionary dictionary];
+
+      snapshot[@"board"]    = boardCopy;
+      snapshot[@"moveList"] = stringCoupsPartie ? stringCoupsPartie : @"";
+      snapshot[@"numCoup"]  = @(numCoup);
+      snapshot[@"sideCourant"] = @(sideCourant);
+      snapshot[@"sideJoueur"]  = @(sideJoueur);
+      snapshot[@"sideIA"]      = @(sideIA);
+      snapshot[@"petitRoque"]  = @(petitRoque);
+      snapshot[@"grandRoque"]  = @(grandRoque);
+      snapshot[@"enPassant"]   = @(enPassant);
+      snapshot[@"checkCount"]  = @(checkCount);
+      snapshot[@"stopMatOuPat"] = @(stopMatOuPat);
+
+      if (maMinimax) snapshot[@"gameHistoryCount"] = @(maMinimax->gameHistoryCount);
+
+      ChessView *view = monConnecteur ? monConnecteur.maChessView : nil;
+      snapshot[@"capturedByWhite"] = view.capturedByWhite ? [view.capturedByWhite copy] : @[];
+      snapshot[@"capturedByBlack"] = view.capturedByBlack ? [view.capturedByBlack copy] : @[];
+
+      [_undoStack addObject:snapshot];
+
+   } // !saveUndoState
+
+
+   // ==================================================================================================
+   -(void)resetUndoHistory
+   {
+      if (!_undoStack) _undoStack = [NSMutableArray array];
+      [_undoStack removeAllObjects];
+   }
+
+
+   // ==================================================================================================
+   // Restaure les données du board ET les variables de partie à partir d'un snapshot
+   -(void)restoreUndoState:(NSDictionary *)snapshot
+   {
+      ChessBoard *savedBoard = snapshot[@"board"];
+      if (![savedBoard isKindOfClass:[ChessBoard class]]) return;
+
+      for (int x = 0; x < 8; x++) {
+         for (int y = 0; y < 8; y++) {
+            pieceCase[x][y] = savedBoard->pieceCase[x][y];
+         }
+      }
+
+      sideToMove      = savedBoard->sideToMove;
+      castlingRights  = savedBoard->castlingRights;
+      enPassantFile   = savedBoard->enPassantFile;
+      zobristKey      = savedBoard->zobristKey;
+      strRoque        = savedBoard->strRoque;
+      strCibleEP      = savedBoard->strCibleEP;
+      nbDemis         = savedBoard->nbDemis;
+      nbEntiers       = savedBoard->nbEntiers;
+
+      // 'lastMove' doit référencer la pièce effectivement présente sur le board restauré
+      Move *savedLastMove = savedBoard.lastMove;
+      if (savedLastMove) {
+         Move *restoredLastMove = [savedLastMove copy];
+         restoredLastMove.movingPiece = [self pieceAtPos:restoredLastMove.dest];
+         self.lastMove = restoredLastMove;
+      } else {
+         self.lastMove = nil;
+      }
+
+      stringCoupsPartie = snapshot[@"moveList"] ? snapshot[@"moveList"] : @"";
+      numCoup           = [snapshot[@"numCoup"] intValue];
+      sideCourant       = (Side)[snapshot[@"sideCourant"] intValue];
+      sideJoueur        = (Side)[snapshot[@"sideJoueur"] intValue];
+      sideIA            = (Side)[snapshot[@"sideIA"] intValue];
+      petitRoque        = [snapshot[@"petitRoque"] boolValue];
+      grandRoque        = [snapshot[@"grandRoque"] boolValue];
+      enPassant         = [snapshot[@"enPassant"] boolValue];
+      checkCount        = [snapshot[@"checkCount"] intValue];
+      stopMatOuPat      = [snapshot[@"stopMatOuPat"] boolValue];
+
+      ChessView *view = monConnecteur ? monConnecteur.maChessView : nil;
+      if (view) {
+         [view.capturedByWhite setArray:snapshot[@"capturedByWhite"] ?: @[]];
+         [view.capturedByBlack setArray:snapshot[@"capturedByBlack"] ?: @[]];
+      }
+
+   } // !restoreUndoState
+
+
+   // ==================================================================================================
+   // Annule le dernier coup (ou le dernier coup complet Joueur + réponse IA) puis met l'UI à jour
+   -(void)TakeBackMove:(id)sender
+   {
+      if (!partieLancee || _undoStack.count == 0) {
+         NSBeep();
+         if (monConnecteur) monConnecteur.lblInfo.cell.stringValue = @"Info : aucun coup à annuler";
+         return;
+      }
+
+      NSDictionary *snapshot = nil;
+
+      /* On annule le dernier demi-coup, puis on continue tant que le trait n'est pas revenu
+      au joueur humain: un clic annule donc, en pratique, la réponse de l'IA et le coup du Joueur. */
+      do {
+         snapshot = _undoStack.lastObject;
+         [_undoStack removeLastObject];
+         [self restoreUndoState:snapshot];
+      } while (_undoStack.count > 0 && sideCourant != sideJoueur);
+
+      if (maMinimax) {
+         [maMinimax truncateGameHistoryToCount:[snapshot[@"gameHistoryCount"] intValue]];
+      }
+
+      ChessView *view = monConnecteur ? monConnecteur.maChessView : nil;
+      view->liveBoard = self;
+
+      // Rafraîchissement de la liste des coups et des repères de cases
+      [monConnecteur MaJtxtListeCoupsPartie];
+      [monConnecteur MajReperesCases];
+
+      // Rafraîchissement de la barre d'état
+      monConnecteur.lblTrait.cell.stringValue =
+         (sideCourant == sideWhite) ? @"Trait : Blancs" : @"Trait : Noirs";
+      monConnecteur.lblRoque.cell.stringValue =
+         [NSString stringWithFormat:@"Roque : %@", self->strRoque ? self->strRoque : @"-"];
+      monConnecteur.lblCibleEP.cell.stringValue =
+         [NSString stringWithFormat:@"Cible EP : %@", self->strCibleEP ? self->strCibleEP : @"-"];
+      monConnecteur.lbl50Coups.cell.stringValue =
+         [NSString stringWithFormat:@"50 demis : %d", self->nbDemis];
+      monConnecteur.lblNumCoup.cell.stringValue =
+         [NSString stringWithFormat:@"n° coup : %d", self->nbEntiers];
+      monConnecteur.lblEchec.cell.stringValue = @"Échec :";
+      monConnecteur.lblInfo.cell.stringValue  = @"Info : dernier coup annulé";
+
+      int restoredEval = [maMinimax EvalBoardForSide:sideWhite board:self];
+      monConnecteur.lblEvalBoard.cell.title = [ChessView VisualIndicator:restoredEval];
+
+      [view clearHintHighlight];
+      [view clearIaHighlight];
+      view.needsDisplay = YES;
+
+   } // !TakeBackMove
 
 
    // Activer /Désactiver le mode de jeu Auto

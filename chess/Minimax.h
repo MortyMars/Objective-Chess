@@ -155,6 +155,9 @@ LMR_REDUCTION_2 à 3 pour gratter encore de la profondeur.                      
    // RAZ de l'historique de game
    -(void)resetGameHistory;
 
+   // Tronque l'historique de partie (utilisé par 'Take Back' pour rester cohérent)
+   -(void)truncateGameHistoryToCount:(int)count;
+
    
 
 @end

@@ -77,19 +77,23 @@
    @property (weak) IBOutlet NSButton *indicJdoitJouer;
 
    
+   // Bouton 'Take Back' : annulation du/des dernier(s) coup(s) joué(s)
+   -(IBAction)TakeBackMove:(id)sender;
+
    // Méthode IB MCN du menu 'Partie->Difficulté'
    -(IBAction)SetDifficulty1:(id)sender;
    -(IBAction)SetDifficulty2:(id)sender;
    -(IBAction)SetDifficulty3:(id)sender;
    -(IBAction)SetDifficulty4:(id)sender;
    -(IBAction)SetDifficulty5:(id)sender;
-
+   -(IBAction)SetDifficulty6:(id)sender;
    
    // Création des Outlet pour gestion du menu 'Partie->Difficulté'
    @property (strong) IBOutlet NSMenuItem *menuRapide;
    @property (strong) IBOutlet NSMenuItem *menuFacile;
    @property (strong) IBOutlet NSMenuItem *menuSTD;
    @property (strong) IBOutlet NSMenuItem *menuReflechi;
+   @property (strong) IBOutlet NSMenuItem *menuDifficile;
    @property (strong) IBOutlet NSMenuItem *menuChampion;
    @property (strong) IBOutlet NSMenuItem *menuPoursuivre;
 

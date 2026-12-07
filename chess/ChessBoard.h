@@ -51,7 +51,15 @@ ce qui permettra notamment de faire des copies d'objets ChessBoard, ...ce dont n
 
    // 'lastmove' est le dernier move réalisé, déclaré ici, mais défini dans 'PerformMove'
    @property (nonatomic, strong) Move *lastMove;
-   
+
+   // Pile des états sauvegardés avant chaque coup réel, utilisée par 'Take Back'
+   @property (nonatomic, strong) NSMutableArray<NSDictionary *> *undoStack;
+
+   // Sauvegarde / restauration de l'état courant pour les annulations successives
+   -(void)saveUndoState;
+   -(void)resetUndoHistory;
+   -(void)TakeBackMove:(id)sender;
+
    // Méthodes (d'instance)
    -(id)         init;
 

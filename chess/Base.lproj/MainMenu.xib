@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="24765" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
+<document type="com.apple.InterfaceBuilder3.Cocoa.XIB" version="3.0" toolsVersion="25408" targetRuntime="MacOSX.Cocoa" propertyAccessControl="none" useAutolayout="YES">
     <dependencies>
         <deployment identifier="macosx"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="24765"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.CocoaPlugin" version="25408"/>
         <capability name="System colors introduced in macOS 10.14" minToolsVersion="10.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
@@ -145,28 +145,34 @@ CA
                                     <action selector="SetDifficulty1:" target="YzN-GE-tMw" id="Tt3-ZJ-fwU"/>
                                 </connections>
                             </menuItem>
-                            <menuItem title="Partie Facile" id="FmA-TO-TuR">
+                            <menuItem title="Partie Facile" tag="1" id="FmA-TO-TuR">
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <connections>
                                     <action selector="SetDifficulty2:" target="YzN-GE-tMw" id="h0B-Rj-g1V"/>
                                 </connections>
                             </menuItem>
-                            <menuItem title="Niveau Standard" state="on" identifier="NivStd" id="lNJ-f3-93u">
+                            <menuItem title="Niveau Standard" tag="2" identifier="NivStd" id="lNJ-f3-93u">
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <connections>
                                     <action selector="SetDifficulty3:" target="YzN-GE-tMw" id="2C8-pM-xEr"/>
                                 </connections>
                             </menuItem>
-                            <menuItem title="Partie Réfléchie" id="dwH-Mx-0KQ">
+                            <menuItem title="Partie Réfléchie" tag="3" id="dwH-Mx-0KQ">
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <connections>
                                     <action selector="SetDifficulty4:" target="YzN-GE-tMw" id="pjE-Ip-IUF"/>
                                 </connections>
                             </menuItem>
-                            <menuItem title="Pour les Champions..." id="VpS-V6-Uwx">
+                            <menuItem title="Partie Difficile" tag="4" id="8Xj-av-UaT">
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <connections>
-                                    <action selector="SetDifficulty5:" target="YzN-GE-tMw" id="VK7-Cn-lAJ"/>
+                                    <action selector="SetDifficulty5:" target="YzN-GE-tMw" id="Zgc-zp-udX"/>
+                                </connections>
+                            </menuItem>
+                            <menuItem title="Pour les Champions..." tag="5" id="VpS-V6-Uwx">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="SetDifficulty6:" target="YzN-GE-tMw" id="6Rk-5L-hHp"/>
                                 </connections>
                             </menuItem>
                         </items>
@@ -304,7 +310,7 @@ CA
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                         <clipView key="contentView" drawsBackground="NO" id="3Yi-Br-mjc">
                             <rect key="frame" x="1" y="1" width="284" height="484"/>
-                            <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                            <autoresizingMask key="autoresizingMask"/>
                             <subviews>
                                 <textView editable="NO" importsGraphics="NO" richText="NO" verticallyResizable="YES" spellingCorrection="YES" smartInsertDelete="YES" id="hcA-ub-qgC">
                                     <rect key="frame" x="0.0" y="0.0" width="284" height="484"/>
@@ -435,6 +441,17 @@ CA
                             <action selector="PlayAutoOnOff:" target="oGd-vg-EmX" id="cFE-yU-0dC"/>
                         </connections>
                     </button>
+                    <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="Tk9-2g-oM1">
+                        <rect key="frame" x="96" y="719" width="100" height="24"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+                        <buttonCell key="cell" type="push" title="TAKE BACK" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="Tk9-2g-cL1">
+                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                            <font key="font" metaFont="system"/>
+                        </buttonCell>
+                        <connections>
+                            <action selector="TakeBackMove:" target="YzN-GE-tMw" id="Tk9-2g-aC1"/>
+                        </connections>
+                    </button>
                     <button verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="l9Q-L1-nQ6">
                         <rect key="frame" x="735" y="193" width="303" height="24"/>
                         <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
@@ -498,7 +515,8 @@ CA
                 <outlet property="lettresSideNoirs" destination="O64-U1-bBy" id="EeD-on-Gm1"/>
                 <outlet property="lettresSideNoirsBas" destination="qg6-R1-Prc" id="94h-NQ-oVO"/>
                 <outlet property="maChessView" destination="n99-VP-T7p" id="3pr-Qz-qXc"/>
-                <outlet property="menuChampion" destination="VpS-V6-Uwx" id="j2S-dk-9rZ"/>
+                <outlet property="menuChampion" destination="VpS-V6-Uwx" id="Pny-ax-Cc5"/>
+                <outlet property="menuDifficile" destination="8Xj-av-UaT" id="AlZ-Fk-st1"/>
                 <outlet property="menuFacile" destination="FmA-TO-TuR" id="u2f-eq-nW4"/>
                 <outlet property="menuPoursuivre" destination="2Mw-ev-95d" id="x3n-mh-qZs"/>
                 <outlet property="menuRapide" destination="SVH-PX-VLW" id="ZTY-Fp-paV"/>

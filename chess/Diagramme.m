@@ -464,6 +464,9 @@ NSString *strPieces;
       // Réinitialisation de la liste des coups
       stringCoupsPartie = @"";
       [monConnecteur MaJtxtListeCoupsPartie];
+
+      // Un nouveau diagramme repart d'un historique d'annulation vierge
+      [board resetUndoHistory];
       
       // Définition Couleurs Joueur et IA et MàJ repères de cases
       sideJoueur = sideWhite;    sideIA = sideBlack;

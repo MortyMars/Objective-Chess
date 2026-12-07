@@ -2106,6 +2106,16 @@
        memset(gameHistory, 0, sizeof(gameHistory));
    }
 
+
+   // Tronque l'historique de partie après une ou plusieurs annulations
+   -(void)truncateGameHistoryToCount:(int)count {
+       if (count < 0) count = 0;
+       if (count > MAX_GAME_LENGTH) count = MAX_GAME_LENGTH;
+       gameHistoryCount = count;
+       memset(gameHistory + gameHistoryCount, 0,
+              (MAX_GAME_LENGTH - gameHistoryCount) * sizeof(uint64_t));
+   }
+
    
 @end
 
