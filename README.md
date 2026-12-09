@@ -21,6 +21,7 @@ Structural:
 - The rule requiring a draw after 50 moves without a capture or pawn movement is implemented.
 - It is possible to ask the AI to solve game situation diagrams.
 - The Player can ask the AI to suggest a (good) move.
+- The “Take Back” feature has been added
 
 Visual:
 - The piece designs have been modified for a more aesthetically pleasing result.
@@ -32,7 +33,7 @@ Visual:
 - A 'status bar' displays the board evaluation, the move, the castling status, the target status, etc. and counters, makes its appearance
 - A section of the interface is reserved for displaying the pieces captured during the game
 
-Release Notes (04/2026)
+Release Notes (12/2026)
 ------------------------------
 - v0.9.0-beta: Initial version of the fork relaunch, functional but affected by some bugs
 - v1.0.0-beta: First truly functional version, with the caveat that the program plays only within the rules and rather poorly
@@ -47,9 +48,16 @@ Release Notes (04/2026)
 - v1.1.0: Involutive makeMove/unmakeMove functionality achieved - Zobrist hashing implemented - Transposition tables implemented = These changes contribute to a very significant improvement in the engine's performance
 - v1.1.1: The Player can ask the AI to suggest a (good) move.
 - v1.1.2: A section of the interface is reserved for displaying the pieces captured during the game
+- v1.1.3: 'Take Back' feature added.
+- v1.1.4: Various corrections relating to accuracy, game management, and research and evaluation.
+- v1.1.5: Reorganisation of the project file hierarchy.
 
-What remains to be done (my TODO list)
+What remains to be done (TODO list 12/2026)
 -----------------------------------
-- Fix some minor bugs or loss of secondary features that appeared during the deep engine refactoring
-- Improve the game quality of AI regarding the most immediate moves and certain unnecessary sacrifices
-- Implement the ability to record the progress of a game, board by board
+- Fully compact representation of moves (C structure or 32-bit integer) to
+  eliminate the final `Move` object allocations.
+- Move arrays pre-allocated by depth instead of `NSMutableArray`.
+- Incremental multi-level SEE if the current filter’s precision proves insufficient.
+- Zobrist evaluation cache in the form of a C table, following measurement of its actual benefit.
+- Fine-tuning of LMR, PVS, futility/razoring and time management, only after
+  validating the benchmark measurements.

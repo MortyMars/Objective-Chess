@@ -16,7 +16,7 @@ DerivedData/
 !*.xcodeproj/project.pbxproj
 
 
-# Build (au cas où...)
+# Build
 build/
 *.o
 *.a
@@ -30,10 +30,12 @@ latex/
 Chess/*histo*.*
 _doc_annexe/
 _historique/
-_parties_tests_IA
+_improvements/
+_parties_tests_IA/
 
 
-# Distribution locale (script build_universal.sh)
+
+# Distribution locale (script 'build_universal.sh')
 dist/
 
 # Fichiers divers

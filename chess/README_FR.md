@@ -21,6 +21,7 @@ Structurelles :
 - La règle imposant de proposer la nullité d'une partie après 50 coups sans prise de pièce ou déplacement de pion est implémentée
 - Il est possible de demander à l'IA de résoudre des diagrammes de situations de partie
 - Le Joueur peut demander à l'IA de lui suggérer un (bon) coup
+- La fonctionnalité 'Take Back' a été ajoutée
 
 Cosmétiques :
 - Le dessin des pièces a été modifié pour un résultat plus esthétique
@@ -32,7 +33,7 @@ Cosmétiques :
 - Une 'barre d'état' reprenant l'évaluation du board, le trait, l'état du roque, celui de la cible e.p. et des compteurs, fait son apparition
 - Une zone de l'interface est réservée pour l'affichage des pièces prises au cours de la partie
 
-Notes de mise à jour (04/2026)
+Notes de mise à jour (12/2026)
 ------------------------------
 - v0.9.0-beta : Version d'initialisation de la reprise du fork, fonctionnelle mais affectée par certains bugs
 - v1.0.0-beta : Première version véritablement fonctionnelle, à la réserve que le programme joue juste réglementairement et assez mal
@@ -47,8 +48,11 @@ Notes de mise à jour (04/2026)
 - v1.1.0 : Involutivité makeMove/unmakeMove acquise - Hachage Zobrist en place - Tables de transposition implémentées = Ces modifications concourent à une amélioration très significatives des performances du moteur
 - v1.1.1 : Le Joueur peut demander à l'IA de lui suggérer un (bon) coup
 - v1.1.2 : Une zone de l'interface est réservée pour l'affichage des pièces prises au cours de la partie
+- v1.1.3 : Ajout de la fonctionnalité « Take Back ».
+- v1.1.4 : Diverses corrections concernant la précision, la gestion du jeu, ainsi que la recherche et l'évaluation.
+- v1.1.5 : Réorganisation de la hiérarchie des fichiers de projet.
 
-Ce qui reste à faire (ma TODO list)
+Ce qui reste à faire (Todo List 12/2026)
 -----------------------------------
 - Reprendre certains bugs mineurs ou pertes de fonctionnalités annexes, apparus lors du refactoring profond du moteur
 - Améliorer la qualité de jeu de l'IA concernant les coups les plus immédiats et certains sacrifices inutiles
