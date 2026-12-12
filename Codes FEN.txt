@@ -2,24 +2,24 @@
 //  Objective-Chess
 //  Created by MortyMars on 03/04/2022 (first version)
 
- --------------------------------------------------------------------------------------------------------------------
-|      Codes FEN (à copier /coller à l'invit de l'appli)                |  Commentaires                              |
- --------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------
+          Codes FEN (à copier /coller à l'invit de l'appli)             |                            Commentaires                              
+------------------------------------------------------------------------------------------------------------------------------------------------
                                                                         |
 Board de début de partie standard :                                     |
 -----------------------------------                                     |
-rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w QKqk e3 0 1               |  board de départ standard, trait aux blanc
+rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w QKqk e3 0 1               |  Board de départ standard, trait aux blancs
                                                                         |
 Diagrammes étudiés par l'IA contre l'IA :                               |
 -----------------------------------------                               |
-B1bqkb1r/3pp2p/p1n2p2/1Np3NQ/2P2P2/8/PP1P2PP/2B2RK1 w - - 0 1           |  mat réalisé par IA vs IA en 13 coups
-B1N1k1Q1/3ppn2/5p2/2p3p1/p1P1P2p/5P1N/PP4PP/6K1 w - - 0 1               |  mat réalisé par IA vs IA en 22 coups
+B1bqkb1r/3pp2p/p1n2p2/1Np3NQ/2P2P2/8/PP1P2PP/2B2RK1 w - - 0 1           |  Mat réalisé par IA vs IA en 13 coups
+B1N1k1Q1/3ppn2/5p2/2p3p1/p1P1P2p/5P1N/PP4PP/6K1 w - - 0 1               |  Mat réalisé par IA vs IA en 22 coups
                                                                         |
 Diagrammes à proposer à l'IA :                                          |
 ------------------------------                                          |
 8/7k/8/8/1N2b3/8/3K4/b7 w - - 0 1                                       |  Nalimov et la règle des 50 coups...
-r1qr1b2/1R2ppkp/3p2pN/ppnP11Q1/bn2P3/4P1NP/PBBP2P1/5RK1 w - - 0 1       |  w jouent e7-e5,puis matent en 1 coup (e.p.)
-Nk4bR/N4Q2/8/8/8/P7/KPP5/3q2BB w - - 0 1                                |  w matent en 1 coup
+r1qr1b2/1R2ppkp/3p2pN/ppnP11Q1/bn2P3/4P1NP/PBBP2P1/5RK1 w - - 0 1       |  Blancs (w) jouent e7-e5,puis matent en 1 coup (e.p.)
+Nk4bR/N4Q2/8/8/8/P7/KPP5/3q2BB w - - 0 1                                |  Blancs (w) matent en 1 coup
                                                                         |
 Diagrammes pour tests lecture seconde partie FEN :                      |
 --------------------------------------------------                      |
@@ -86,11 +86,11 @@ Mat en 8                                                                |
 --------                                                                |
 r2q1rk1/pp2ppbp/2np1np1/8/3NP3/2N1BP2/PPPQ2PP/2KR3R w - - 0 11          |  Test vitesse de calcul sur séquences d'échecs répétées avec sacrifices
 5rk1/pp3ppp/8/8/1b6/2N2Q2/PP3PPP/3R2K1 w - - 0 1                        |  Variante pour mesurer le nodes-per-second sans explosion combinatoire initiale
-2r3k1/5ppp/p3p3/1p1bP3/3P1P2/P1r1B1P1/1P2Q2P/2R3K1 w - - 0 25           |  Position issue d'une étude tactique — Mat en 8 exact
+2r3k1/5ppp/p3p3/1p1bP3/3P1P2/P1r1B1P1/1P2Q2P/2R3K1 w - - 0 25           |  Position de mat en 8 exact issue d'une étude tactique
                                                                         |
 Mat en 9                                                                |
 --------                                                                |
-8/1p2r1pk/p1p1r1p1/P1P1p1P1/1P2P3/2R2R1P/6K1/8 w - - 0 1                |
+8/1p2r1pk/p1p1r1p1/P1P1p1P1/1P2P3/2R2R1P/6K1/8 w - - 0 1                |  Blancs matent en 9
                                                                         |
 Mat en 10                                                               |
 ---------                                                               |
