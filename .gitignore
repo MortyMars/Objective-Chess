@@ -15,7 +15,6 @@ DerivedData/
 # d'où le !
 !*.xcodeproj/project.pbxproj
 
-
 # Build
 build/
 *.o
@@ -33,7 +32,10 @@ _historique/
 _improvements/
 _parties_tests_IA/
 
-
+# Résultats de tests
+results/
+*.log
+*.xcresult
 
 # Distribution locale (script 'build_universal.sh')
 dist/

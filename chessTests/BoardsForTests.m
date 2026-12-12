@@ -4,7 +4,42 @@
 
 
 #import "BoardsForTests.h"
-//#import "ChessTests.h"
+#import "ChessBoard+MakeMoves.h"
+
+
+// ==================================================================================================
+// Helpers de construction de plateaux, sans dépendance à l'interface graphique.
+// Les tests peuvent ainsi s'exécuter en isolation, même si aucune fenêtre n'est ouverte.
+static ChessBoard *PuzzleBoard(void)
+{
+   ChessBoard *board = [[ChessBoard alloc] init];
+
+   // Un plateau de test est une position statique : pas de droits de roque,
+   // pas de prise en passant et les Blancs au trait.
+   board->sideToMove     = sideWhite;
+   board->castlingRights = 0;
+   board->enPassantFile  = -1;
+   board->strRoque       = @"-";
+   board->strCibleEP     = @"-";
+   board->nbDemis        = 0;
+   board->nbEntiers      = 1;
+   board.lastMove        = nil;
+
+   return board;
+}
+
+static ChessBoard *FinishBoard(ChessBoard *board)
+{
+   // Les positions construites à la main n'ont pas de clé Zobrist ni de cache
+   // des rois cohérents : on les reconstruit avant de rendre le plateau au test.
+   // On force aussi un numéro de coup élevé pour que BestMoveForSide ne consulte
+   // pas le livre d'ouvertures, sans rapport avec une position d'exercice.
+   board->nbEntiers = 99;
+   [board recomputeKingSquares];
+   [board recomputeZobristKey];
+   return board;
+}
+
 
 
 @implementation BoardsForTests
@@ -12,40 +47,25 @@
    // ==================================================================================================
    // Méthode non-test de configuration du board du Coup Du Berger
    +(ChessBoard *)ConfigBoardCoupDuBerger {
-      
-      
-      //[ChessTests initBoardStd];
-      
+
       sideJoueur = sideWhite;
-      ChessBoard *testBoard = [[ChessBoard alloc]init];
-      sideJoueur = sideWhite;
-      sideIA = sideBlack;
+      sideIA     = sideBlack;
+      sideCourant = sideWhite;
+
+      ChessBoard *testBoard = [[ChessBoard alloc] init];
       [testBoard SetupPieces];
-      // Récupération du 'focus' sur le ChessBoard de la ChessView active
-      monConnecteur.maChessView->liveBoard = testBoard;
-      
-      //[self initBoardStd];
-      
-      
-      
-      // Puis mise en place du scénario à étudier par une série de moves
-      Move *move1 = [[Move alloc]initWithStart:[Pos posWithX:4 y:1] Dest:[Pos posWithX:4 y:3]];
-      [testBoard PerformMove:move1]; // e2-e4 Blancs
-      Move *move2 = [[Move alloc]initWithStart:[Pos posWithX:4 y:6] Dest:[Pos posWithX:4 y:4]];
-      [testBoard PerformMove:move2]; // e7-e5 Noirs
-      Move *move3 = [[Move alloc]initWithStart:[Pos posWithX:3 y:0] Dest:[Pos posWithX:7 y:4]];
-      [testBoard PerformMove:move3]; // Dd1-h5 Blancs
-      Move *move4 = [[Move alloc]initWithStart:[Pos posWithX:1 y:7] Dest:[Pos posWithX:2 y:5]];
-      [testBoard PerformMove:move4]; // Cb8-c6 Noirs
-      Move *move5 = [[Move alloc]initWithStart:[Pos posWithX:5 y:0] Dest:[Pos posWithX:2 y:3]];
-      [testBoard PerformMove:move5]; // Ff1-c4 Blancs
-      Move *move6 = [[Move alloc]initWithStart:[Pos posWithX:6 y:7] Dest:[Pos posWithX:5 y:5]];
-      [testBoard PerformMove:move6]; // Cg8-f6 Noirs
-      
-      // Sortie de contrôle de la matrice
-      NSLog(@"\n\nBoard soumis à l'IA pour jouer le prochain coup Blancs : \n%@\n",testBoard);
-      
-      return testBoard;
+
+      // Mise en place du scénario par une série de coups légaux : e4 e5 Dh5 Cc6 Fc4 Cf6.
+      // On utilise makeMove (et non PerformMove) afin de tenir à jour le trait,
+      // la clé Zobrist, le cache des rois et l'historique des états.
+      [testBoard makeMove:[Move newMoveFromX:4 Y:1 ToNx:4 Ny:3]]; // e2-e4
+      [testBoard makeMove:[Move newMoveFromX:4 Y:6 ToNx:4 Ny:4]]; // e7-e5
+      [testBoard makeMove:[Move newMoveFromX:3 Y:0 ToNx:7 Ny:4]]; // Dd1-h5
+      [testBoard makeMove:[Move newMoveFromX:1 Y:7 ToNx:2 Ny:5]]; // Cb8-c6
+      [testBoard makeMove:[Move newMoveFromX:5 Y:0 ToNx:2 Ny:3]]; // Ff1-c4
+      [testBoard makeMove:[Move newMoveFromX:6 Y:7 ToNx:5 Ny:5]]; // Cg8-f6
+
+      return FinishBoard(testBoard);
    }
 
 
@@ -59,7 +79,7 @@
        CAS D'EXERCICE NUMÉRO 1 : Walter Browne - Victor Brond, Mar del Plata 1971 */
       
       // Récupération du 'focus' sur le ChessBoard de la ChessView active
-      ChessBoard *testBoard = monConnecteur.maChessView->liveBoard;
+      ChessBoard *testBoard = PuzzleBoard();
       
       // Effacement du board déjà construit
       for (int x=0; x < 8; x ++) {
@@ -114,7 +134,7 @@
       // Calcul de l'EvalBoard
       //[Minimax EvalBoardForSide:sideWhite board:testBoard];
       
-      return testBoard;
+      return FinishBoard(testBoard);
    } // Fin board cas1
 
 
@@ -127,7 +147,7 @@
        CAS D'EXERCICE NUMÉRO 2 : Stian Johansen - Monika Machlik, Oslo 2013 */
       
       // Récupération du 'focus' sur le ChessBoard de la ChessView active
-      ChessBoard *testBoard = monConnecteur.maChessView->liveBoard;
+      ChessBoard *testBoard = PuzzleBoard();
       
       // Effacement du board déjà construit
       for (int x=0; x < 8; x ++) {
@@ -185,7 +205,7 @@
       // Calcul de l'EvalBoard
       //[Minimax EvalBoardForSide:sideWhite board:testBoard];
       
-      return testBoard;
+      return FinishBoard(testBoard);
    } // Fin board cas2
 
 
@@ -198,7 +218,7 @@
        CAS D'EXERCICE NUMÉRO 3 : Tomasz Kamieniecki - Evgeniya Dolukhanova, Varsovie 2010 */
       
       // Récupération du 'focus' sur le ChessBoard de la ChessView active
-      ChessBoard *testBoard = monConnecteur.maChessView->liveBoard;
+      ChessBoard *testBoard = PuzzleBoard();
       
       // Effacement du board déjà construit
       for (int x=0; x < 8; x ++) {
@@ -256,7 +276,7 @@
       // Calcul de l'EvalBoard
       //[Minimax EvalBoardForSide:sideWhite board:testBoard];
       
-      return testBoard;
+      return FinishBoard(testBoard);
    } // Fin board cas3
 
    // ==================================================================================================
@@ -268,7 +288,7 @@
        CAS D'EXERCICE NUMÉRO 4 */
       
       // Récupération du 'focus' sur le ChessBoard de la ChessView active
-      ChessBoard *testBoard = monConnecteur.maChessView->liveBoard;
+      ChessBoard *testBoard = PuzzleBoard();
       
       // Effacement du board déjà construit
       for (int x=0; x < 8; x ++) {
@@ -320,7 +340,7 @@
       // Calcul de l'EvalBoard
       //[Minimax EvalBoardForSide:sideWhite board:testBoard];
       
-      return testBoard;
+      return FinishBoard(testBoard);
    } // Fin board cas4
 
 
@@ -333,7 +353,7 @@
        CAS D'EXERCICE NUMÉRO 5 */
       
       // Récupération du 'focus' sur le ChessBoard de la ChessView active
-      ChessBoard *testBoard = monConnecteur.maChessView->liveBoard;
+      ChessBoard *testBoard = PuzzleBoard();
       
       // Effacement du board déjà construit
       for (int x=0; x < 8; x ++) {
@@ -385,7 +405,7 @@
       // Réglages d'orientation et de trait
       sideJoueur = sideWhite; sideIA = sideBlack; sideCourant = sideWhite;
       
-      return testBoard;
+      return FinishBoard(testBoard);
    } // Fin board cas5
 
 
@@ -398,7 +418,7 @@
        CAS D'EXERCICE NUMÉRO 6 : Mat en 7 demi-coups */
       
       // Récupération du 'focus' sur le ChessBoard de la ChessView active
-      ChessBoard *testBoard = monConnecteur.maChessView->liveBoard;
+      ChessBoard *testBoard = PuzzleBoard();
       
       // Effacement du board déjà construit
       for (int x=0; x < 8; x ++) {
@@ -456,7 +476,7 @@
       // Réglages d'orientation et de trait
       sideJoueur = sideWhite; sideIA = sideBlack; sideCourant = sideWhite;
       
-      return testBoard;
+      return FinishBoard(testBoard);
    } // Fin board cas6
 
 
@@ -469,7 +489,7 @@
        CAS D'EXERCICE NUMÉRO 7 : Mat en 3 coups par Zugzwang */
       
       // Récupération du 'focus' sur le ChessBoard de la ChessView active
-      ChessBoard *testBoard = monConnecteur.maChessView->liveBoard;
+      ChessBoard *testBoard = PuzzleBoard();
       
       // Effacement du board déjà construit
       for (int x=0; x < 8; x ++) {
@@ -507,7 +527,7 @@
       // Réglages d'orientation et de trait
       sideJoueur = sideWhite; sideIA = sideBlack; sideCourant = sideWhite;
       
-      return testBoard;
+      return FinishBoard(testBoard);
    } // Fin board cas7
 
 
@@ -520,7 +540,7 @@
     CAS D'EXERCICE NUMÉRO 8 : Mat en 3 Difficile */
    
    // Récupération du 'focus' sur le ChessBoard de la ChessView active
-   ChessBoard *testBoard = monConnecteur.maChessView->liveBoard;
+   ChessBoard *testBoard = PuzzleBoard();
    
    // Effacement du board déjà construit
    for (int x=0; x < 8; x ++) {
@@ -573,7 +593,7 @@
    // Réglages d'orientation et de trait
    sideJoueur = sideWhite; sideIA = sideBlack; sideCourant = sideWhite;
    
-   return testBoard;
+   return FinishBoard(testBoard);
 } // Fin board cas6
 
 

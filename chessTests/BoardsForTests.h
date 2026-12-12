@@ -3,7 +3,7 @@
 //  Created by MortyMars on 22/04/2022.
 
 
-#import "ChessTests.h"
+#import "ChessBoard.h"
 
 
 @interface BoardsForTests : NSObject

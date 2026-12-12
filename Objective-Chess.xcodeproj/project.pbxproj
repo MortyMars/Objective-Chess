@@ -12,6 +12,7 @@
 		49AE4AE217948F93009D59BE /* CoreGraphics.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 49AE4AE117948F93009D59BE /* CoreGraphics.framework */; };
 		83079A0727ECB7BD0047CE06 /* ChessTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 83079A0627ECB7BD0047CE06 /* ChessTests.m */; };
 		833949A228120B1B0043F12F /* BoardsForTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 833949A128120B1B0043F12F /* BoardsForTests.m */; };
+		83A7BAF130C8469F00D549E3 /* XCTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 49AE4AC217948BAD009D59BE /* XCTest.framework */; };
 		8391379230C845A900EAD376 /* chess-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 8391376030C845A900EAD376 /* chess-Info.plist */; };
 		8391379330C845A900EAD376 /* Credits.rtf in Resources */ = {isa = PBXBuildFile; fileRef = 8391376C30C845A900EAD376 /* Credits.rtf */; };
 		8391379430C845A900EAD376 /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8391376F30C845A900EAD376 /* Images.xcassets */; };
@@ -84,6 +85,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				83A7BAF130C8469F00D549E3 /* XCTest.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -197,9 +199,6 @@
 			);
 			dependencies = (
 				83079A0927ECB7BD0047CE06 /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				83A7BAF030C8469F00D549E3 /* _src */,
 			);
 			name = ChessTests;
 			productName = ChessTests;
@@ -496,13 +495,24 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_STYLE = Manual;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = D25VSHQDYS;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_PRECOMPILE_PREFIX_HEADER = YES;
+				GCC_PREFIX_HEADER = "$(SRCROOT)/Chess/chess-Prefix.pch";
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/Chess/_src/chessboard",
+					"$(SRCROOT)/Chess/_src/diagrams",
+					"$(SRCROOT)/Chess/_src/engine",
+					"$(SRCROOT)/Chess/_src/interface",
+					"$(SRCROOT)/Chess/_src/tables",
+					"$(SRCROOT)/Chess/_src/tools",
+				);
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				MARKETING_VERSION = 1.0;
@@ -511,7 +521,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "Prive-.ChessTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Chess.app/Contents/MacOS/Chess";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Objective-Chess.app/Contents/MacOS/Objective-Chess";
 			};
 			name = Debug;
 		};
@@ -525,13 +535,24 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = D25VSHQDYS;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_PRECOMPILE_PREFIX_HEADER = YES;
+				GCC_PREFIX_HEADER = "$(SRCROOT)/Chess/chess-Prefix.pch";
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/Chess/_src/chessboard",
+					"$(SRCROOT)/Chess/_src/diagrams",
+					"$(SRCROOT)/Chess/_src/engine",
+					"$(SRCROOT)/Chess/_src/interface",
+					"$(SRCROOT)/Chess/_src/tables",
+					"$(SRCROOT)/Chess/_src/tools",
+				);
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				MARKETING_VERSION = 1.0;
@@ -540,7 +561,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "Prive-.ChessTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Chess.app/Contents/MacOS/Chess";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Objective-Chess.app/Contents/MacOS/Objective-Chess";
 			};
 			name = Release;
 		};
